@@ -1,394 +1,396 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="DHL Express Logistics - international shipping and logistics services.">
-  <meta name="theme-color" content="#d40511">
-  <title>DHL EXPRESS LOGISTICS | International Shipping</title>
-  <style>
-    :root {
-      --red: #d40511;
-      --dark-red: #a90009;
-      --yellow: #ffcc00;
-      --white: #ffffff;
-      --ink: #222222;
-      --light: #f5f5f5;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      color: var(--white);
-      background: var(--red);
-      line-height: 1.6;
-    }
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(1120px, 90%); margin: 0 auto; }
-    header {
-      background: #b9000b;
-      border-bottom: 4px solid var(--yellow);
-      padding: 14px 0;
-    }
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-name {
-      color: var(--yellow);
-      font-size: clamp(19px, 3vw, 27px);
-      font-weight: 900;
-      line-height: 1.15;
-      text-transform: uppercase;
-    }
-    nav { display: flex; flex-wrap: wrap; gap: 18px; }
-    nav a { font-size: 14px; font-weight: 700; }
-    nav a:hover { color: var(--yellow); }
-    .hero {
-      min-height: 440px;
-      display: flex;
-      align-items: center;
-      padding: 75px 0;
-      background:
-        linear-gradient(90deg, rgba(90,0,0,.91), rgba(160,0,0,.48)),
-        url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1800&q=85")
-        center/cover no-repeat;
-    }
-    .hero-copy { max-width: 720px; }
-    .eyebrow {
-      color: var(--yellow);
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-    .hero h1 {
-      font-size: clamp(36px, 6vw, 62px);
-      line-height: 1.08;
-      font-weight: 900;
-      text-transform: uppercase;
-      margin-bottom: 18px;
-    }
-    .hero h1 span { color: var(--yellow); }
-    .hero p { max-width: 620px; font-size: 18px; margin-bottom: 25px; }
-    .button {
-      display: inline-block;
-      border: 0;
-      border-radius: 5px;
-      padding: 13px 23px;
-      background: var(--yellow);
-      color: #171717;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .button:hover { background: #fff; }
-    section { padding: 64px 0; }
-    .section-title {
-      text-align: center;
-      font-size: clamp(27px, 4vw, 36px);
-      font-weight: 900;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-    .section-description {
-      max-width: 720px;
-      text-align: center;
-      margin: 0 auto 32px;
-    }
-    .tracking-section { background: #fff; color: var(--ink); }
-    .tracking-box {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 30px;
-      border-radius: 10px;
-      border-top: 6px solid var(--yellow);
-      background: var(--light);
-      box-shadow: 0 8px 25px rgba(0,0,0,.12);
-    }
-    .tracking-box h2 { color: var(--red); text-align: center; margin-bottom: 7px; }
-    .tracking-box > p { text-align: center; margin-bottom: 20px; }
-    .tracking-form { display: flex; gap: 10px; }
-    .tracking-form input {
-      flex: 1;
-      min-width: 0;
-      padding: 14px;
-      border: 1px solid #bbb;
-      border-radius: 5px;
-      font-size: 16px;
-    }
-    .tracking-form button {
-      padding: 14px 20px;
-      border: 0;
-      border-radius: 5px;
-      background: var(--red);
-      color: #fff;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .tracking-form button:hover { background: var(--dark-red); }
-    .tracking-form button:disabled { opacity: .65; cursor: wait; }
-    #tracking-result {
-      display: none;
-      margin-top: 20px;
-      padding: 16px;
-      border-radius: 6px;
-      overflow-wrap: anywhere;
-    }
-    #tracking-result.success { display: block; background: #e8f6e9; color: #155724; }
-    #tracking-result.error { display: block; background: #ffebeb; color: #8b0000; }
-    .tracking-row { padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,.12); }
-    .tracking-row:last-child { border-bottom: 0; }
-    .services-grid, .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .service-card, .feature-card {
-      padding: 25px;
-      border-radius: 8px;
-      background: #b9000b;
-      border-bottom: 4px solid var(--yellow);
-    }
-    .service-card .symbol { font-size: 34px; margin-bottom: 10px; }
-    .service-card h3, .feature-card h3 { color: var(--yellow); margin-bottom: 8px; }
-    .network-section { background: #fff; color: var(--ink); }
-    .network-panel {
-      background: var(--red);
-      color: #fff;
-      border-radius: 10px;
-      padding: 35px;
-      text-align: center;
-    }
-    .network-panel strong { color: var(--yellow); }
-    .why-section { background: #c0000b; }
-    .feature-card { background: #a90009; }
-    .contact-section { background: #fff; color: var(--ink); }
-    .contact-panel {
-      max-width: 760px;
-      margin: auto;
-      padding: 28px;
-      background: var(--light);
-      border-radius: 8px;
-      text-align: center;
-    }
-    .contact-panel p { margin: 8px 0; }
-    footer {
-      padding: 28px 0;
-      background: #850008;
-      text-align: center;
-      font-size: 14px;
-    }
-    footer p + p { margin-top: 7px; }
-    .footer-note { opacity: .85; font-size: 12px; }
-    @media (max-width: 700px) {
-      .header-inner { justify-content: center; }
-      nav { justify-content: center; }
-      .hero { min-height: 390px; padding: 60px 0; }
-      .tracking-form { flex-direction: column; }
-      .tracking-form button { width: 100%; }
-      .services-grid, .features-grid { grid-template-columns: 1fr; }
-      .tracking-box { padding: 22px 16px; }
-      section { padding: 48px 0; }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DHL Express Logistics - international shipping and logistics services.">
+  <meta name="theme-color" content="#d40511">
+  <title>DHL EXPRESS LOGISTICS | International Shipping</title>
+  <style>
+    :root {
+      --red: #d40511;
+      --dark-red: #a90009;
+      --yellow: #ffcc00;
+      --white: #ffffff;
+      --ink: #222222;
+      --light: #f5f5f5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--white);
+      background: var(--red);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, 90%); margin: 0 auto; }
+    header {
+      background: #b9000b;
+      border-bottom: 4px solid var(--yellow);
+      padding: 14px 0;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-name {
+      color: var(--yellow);
+      font-size: clamp(19px, 3vw, 27px);
+      font-weight: 900;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 18px; }
+    nav a { font-size: 14px; font-weight: 700; }
+    nav a:hover { color: var(--yellow); }
+    .hero {
+      min-height: 440px;
+      display: flex;
+      align-items: center;
+      padding: 75px 0;
+      background:
+        linear-gradient(90deg, rgba(90,0,0,.91), rgba(160,0,0,.48)),
+        url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1800&q=85")
+        center/cover no-repeat;
+    }
+    .hero-copy { max-width: 720px; }
+    .eyebrow {
+      color: var(--yellow);
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 62px);
+      line-height: 1.08;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 span { color: var(--yellow); }
+    .hero p { max-width: 620px; font-size: 18px; margin-bottom: 25px; }
+    .button {
+      display: inline-block;
+      border: 0;
+      border-radius: 5px;
+      padding: 13px 23px;
+      background: var(--yellow);
+      color: #171717;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .button:hover { background: #fff; }
+    section { padding: 64px 0; background-color: var(--red); color: var(--white); }
+    .section-title {
+      text-align: center;
+      font-size: clamp(27px, 4vw, 36px);
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .section-description {
+      max-width: 720px;
+      text-align: center;
+      margin: 0 auto 32px;
+    }
+    .tracking-section { background: var(--red); color: var(--white); }
+    .tracking-box {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 30px;
+      border-radius: 10px;
+      border-top: 6px solid var(--yellow);
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 8px 25px rgba(0,0,0,.12);
+    }
+    .tracking-box h2 { color: var(--red); text-align: center; margin-bottom: 7px; }
+    .tracking-box > p { text-align: center; margin-bottom: 20px; }
+    .tracking-form { display: flex; gap: 10px; }
+    .tracking-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #bbb;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    .tracking-form button {
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tracking-form button:hover { background: var(--dark-red); }
+    .tracking-form button:disabled { opacity: .65; cursor: wait; }
+    #tracking-result {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+    }
+    #tracking-result.success { display: block; background: #e8f6e9; color: #155724; }
+    #tracking-result.error { display: block; background: #ffebeb; color: #8b0000; }
+    .tracking-row { padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,.12); }
+    .tracking-row:last-child { border-bottom: 0; }
+    .services-grid, .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .service-card, .feature-card {
+      padding: 25px;
+      border-radius: 8px;
+      background: #b9000b;
+      border-bottom: 4px solid var(--yellow);
+    }
+    .service-card .symbol { font-size: 34px; margin-bottom: 10px; }
+    .service-card h3, .feature-card h3 { color: var(--yellow); margin-bottom: 8px; }
+    .network-section { background: var(--red); color: var(--white); }
+    .network-panel {
+      background: var(--red);
+      color: #fff;
+      border-radius: 10px;
+      padding: 35px;
+      text-align: center;
+    }
+    .network-panel strong { color: var(--yellow); }
+    .why-section { background: #c0000b; }
+    .feature-card { background: #a90009; }
+    .contact-section { background: var(--red); color: var(--white); }
+    .contact-panel {
+      max-width: 760px;
+      margin: auto;
+      padding: 28px;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 8px;
+      text-align: center;
+    }
+    .contact-panel p { margin: 8px 0; }
+    footer {
+      padding: 28px 0;
+      background: #850008;
+      text-align: center;
+      font-size: 14px;
+    }
+    footer p + p { margin-top: 7px; }
+    .footer-note { opacity: .85; font-size: 12px; }
+    @media (max-width: 700px) {
+      .header-inner { justify-content: center; }
+      nav { justify-content: center; }
+      .hero { min-height: 390px; padding: 60px 0; }
+      .tracking-form { flex-direction: column; }
+      .tracking-form button { width: 100%; }
+      .services-grid, .features-grid { grid-template-columns: 1fr; }
+      .tracking-box { padding: 22px 16px; }
+      section { padding: 48px 0; background-color: var(--red); color: var(--white); }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <div class="container header-inner">
-      <a class="brand" href="#home" aria-label="DHL Express Logistics home">
-        <span class="brand-name">DHL EXPRESS<br>LOGISTICS</span>
-      </a>
-      <nav aria-label="Main navigation">
-        <a href="#home">Home</a>
-        <a href="#tracking">Track Shipment</a>
-        <a href="#services">Services</a>
-        <a href="#network">Our Network</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </div>
-  </header>
-  <main>
-    <section class="hero" id="home">
-      <div class="container">
-        <div class="hero-copy">
-          <div class="eyebrow">Your shipment, our priority</div>
-          <h1>SHIP INTERNATIONALLY WITH <span>DHL EXPRESS LOGISTICS</span></h1>
-          <p>Logistics and shipping support for parcels, freight and deliveries across borders.</p>
-          <a class="button" href="#tracking">TRACK YOUR SHIPMENT</a>
-        </div>
-      </div>
-    </section>
-    <section class="tracking-section" id="tracking">
-      <div class="container">
-        <h2 class="section-title">Track Your Shipment</h2>
-        <p class="section-description">Enter your tracking number below to check the latest shipment information.</p>
-        <div class="tracking-box">
-          <h2>Shipment Tracking</h2>
-          <p>Enter your tracking number to get an update.</p>
-          <form class="tracking-form" id="tracking-form">
-            <input id="tracking-number" type="text" placeholder="Enter tracking number" aria-label="Tracking number" required autocomplete="off">
-            <button id="track-button" type="submit">TRACK NOW</button>
-          </form>
-          <div id="tracking-result" role="status" aria-live="polite"></div>
-        </div>
-      </div>
-    </section>
-    <section id="services">
-      <div class="container">
-        <h2 class="section-title">Our Services</h2>
-        <p class="section-description">Shipping and logistics solutions designed to help move your goods.</p>
-        <div class="services-grid">
-          <article class="service-card">
-            <div class="symbol" aria-hidden="true"></div>
-            <h3>Air Freight</h3>
-            <p>Air cargo coordination for shipments that need efficient international movement.</p>
-          </article>
-          <article class="service-card">
-            <div class="symbol" aria-hidden="true"></div>
-            <h3>Road Transport</h3>
-            <p>Road delivery and transport support for local and regional shipments.</p>
-          </article>
-          <article class="service-card">
-            <div class="symbol" aria-hidden="true"></div>
-            <h3>Parcel Delivery</h3>
-            <p>Parcel handling and delivery support for personal and business shipments.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-    <section class="network-section" id="network">
-      <div class="container">
-        <h2 class="section-title">Our Global Network</h2>
-        <p class="section-description">Connecting shipments with destinations through logistics and delivery services.</p>
-        <div class="network-panel">
-          <h3>Connecting Businesses and People</h3>
-          <p>From collection to delivery, we focus on communication, shipment visibility and dependable service.</p>
-          <p><strong>SHIP INTERNATIONALLY WITH DHL EXPRESS LOGISTICS</strong></p>
-        </div>
-      </div>
-    </section>
-    <section class="why-section">
-      <div class="container">
-        <h2 class="section-title">Why Choose Us</h2>
-        <p class="section-description">A service approach built around your shipment needs.</p>
-        <div class="features-grid">
-          <article class="feature-card">
-            <h3>Shipment Updates</h3>
-            <p>Check available tracking information online using your tracking number.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Customer Support</h3>
-            <p>Get assistance with shipment questions and delivery information.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Logistics Solutions</h3>
-            <p>Shipping support for parcels, freight and business delivery requirements.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-    <section class="contact-section" id="contact">
-      <div class="container">
-        <h2 class="section-title">Contact Us</h2>
-        <p class="section-description">Contact our team for shipping enquiries and assistance.</p>
-        <div class="contact-panel">
-          <p><strong>Company:</strong> DHL Express Logistics</p>
-          <p><strong>Service:</strong> International shipping and logistics</p>
-          <p>Please use your company's confirmed contact email and telephone number here when available.</p>
-        </div>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <div class="container">
-      <p><strong>DHL EXPRESS LOGISTICS</strong></p>
-      <p>SHIP INTERNATIONALLY WITH DHL EXPRESS LOGISTICS</p>
-      <p class="footer-note">Independent logistics business website. Not an official DHL corporate website or representation of DHL unless separately authorized.</p>
-      <p>&copy; <span id="year"></span> DHL Express Logistics. All rights reserved.</p>
-    </div>
-  </footer>
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  <header>
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="DHL Express Logistics home">
+        <span class="brand-name">DHL EXPRESS<br>LOGISTICS</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#tracking">Track Shipment</a>
+        <a href="#services">Services</a>
+        <a href="#network">Our Network</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-copy">
+          <div class="eyebrow">Your shipment, our priority</div>
+          <h1>SHIP INTERNATIONALLY WITH <span>DHL EXPRESS LOGISTICS</span></h1>
+          <p>Logistics and shipping support for parcels, freight and deliveries across borders.</p>
+          <a class="button" href="#tracking">TRACK YOUR SHIPMENT</a>
+        </div>
+      </div>
+    </section>
+    <section class="tracking-section" id="tracking">
+      <div class="container">
+        <h2 class="section-title">Track Your Shipment</h2>
+        <p class="section-description">Enter your tracking number below to check the latest shipment information.</p>
+        <div class="tracking-box">
+          <h2>Shipment Tracking</h2>
+          <p>Enter your tracking number to get an update.</p>
+          <form class="tracking-form" id="tracking-form">
+            <input id="tracking-number" type="text" placeholder="Enter tracking number" aria-label="Tracking number" required autocomplete="off">
+            <button id="track-button" type="submit">TRACK NOW</button>
+          </form>
+          <div id="tracking-result" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+    <section id="services">
+      <div class="container">
+        <h2 class="section-title">Our Services</h2>
+        <p class="section-description">Shipping and logistics solutions designed to help move your goods.</p>
+        <div class="services-grid">
+          <article class="service-card">
+            <div class="symbol" aria-hidden="true">✈️</div>
+            <h3>Air Freight</h3>
+            <p>Air cargo coordination for shipments that need efficient international movement.</p>
+          </article>
+          <article class="service-card">
+            <div class="symbol" aria-hidden="true">🚚</div>
+            <h3>Road Transport</h3>
+            <p>Road delivery and transport support for local and regional shipments.</p>
+          </article>
+          <article class="service-card">
+            <div class="symbol" aria-hidden="true">📦</div>
+            <h3>Parcel Delivery</h3>
+            <p>Parcel handling and delivery support for personal and business shipments.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="network-section" id="network">
+      <div class="container">
+        <h2 class="section-title">Our Global Network</h2>
+        <p class="section-description">Connecting shipments with destinations through logistics and delivery services.</p>
+        <div class="network-panel">
+          <h3>Connecting Businesses and People</h3>
+          <p>From collection to delivery, we focus on communication, shipment visibility and dependable service.</p>
+          <p><strong>SHIP INTERNATIONALLY WITH DHL EXPRESS LOGISTICS</strong></p>
+        </div>
+      </div>
+    </section>
+    <section class="why-section">
+      <div class="container">
+        <h2 class="section-title">Why Choose Us</h2>
+        <p class="section-description">A service approach built around your shipment needs.</p>
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3>Shipment Updates</h3>
+            <p>Check available tracking information online using your tracking number.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Customer Support</h3>
+            <p>Get assistance with shipment questions and delivery information.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Logistics Solutions</h3>
+            <p>Shipping support for parcels, freight and business delivery requirements.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="contact-section" id="contact">
+      <div class="container">
+        <h2 class="section-title">Contact Us</h2>
+        <p class="section-description">Contact our team for shipping enquiries and assistance.</p>
+        <div class="contact-panel">
+          <p><strong>Company:</strong> DHL Express Logistics</p>
+          <p><strong>Service:</strong> International shipping and logistics</p>
+          <p>Please use your company's confirmed contact email and telephone number here when available.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="container">
+      <p><strong>DHL EXPRESS LOGISTICS</strong></p>
+      <p>SHIP INTERNATIONALLY WITH DHL EXPRESS LOGISTICS</p>
+      <p class="footer-note">Independent logistics business website. Not an official DHL corporate website or representation of DHL unless separately authorized.</p>
+      <p>&copy; <span id="year"></span> DHL Express Logistics. All rights reserved.</p>
+    </div>
+  </footer>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const SUPABASE_URL = "https://jmypdzytnkymuzkenbwk.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_eeIfIPz-s7ra5rXkYnqD_Q_jIXG7Pr5";
+    const SUPABASE_URL = "https://jmypdzytnkymuzkenbwk.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_eeIfIPz-s7ra5rXkYnqD_Q_jIXG7Pr5";
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-    const form = document.getElementById("tracking-form");
-    const input = document.getElementById("tracking-number");
-    const button = document.getElementById("track-button");
-    const resultBox = document.getElementById("tracking-result");
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const form = document.getElementById("tracking-form");
+    const input = document.getElementById("tracking-number");
+    const button = document.getElementById("track-button");
+    const resultBox = document.getElementById("tracking-result");
 
-    document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("year").textContent = new Date().getFullYear();
 
-    function showMessage(message, type) {
-      resultBox.className = type;
-      resultBox.textContent = message;
-    }
+    function showMessage(message, type) {
+      resultBox.className = type;
+      resultBox.textContent = message;
+    }
 
-    function addRow(label, value, parent) {
-      const row = document.createElement("div");
-      row.className = "tracking-row";
-      const strong = document.createElement("strong");
-      strong.textContent = label + ": ";
-      const span = document.createElement("span");
-      span.textContent = value == null || value === "" ? "Not available" : String(value);
-      row.append(strong, span);
-      parent.appendChild(row);
-    }
+    function addRow(label, value, parent) {
+      const row = document.createElement("div");
+      row.className = "tracking-row";
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      const span = document.createElement("span");
+      span.textContent = value == null || value === "" ? "Not available" : String(value);
+      row.append(strong, span);
+      parent.appendChild(row);
+    }
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const code = input.value.trim();
-      if (!code) {
-        showMessage("Please enter your tracking number.", "error");
-        return;
-      }
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const code = input.value.trim();
+      if (!code) {
+        showMessage("Please enter your tracking number.", "error");
+        return;
+      }
 
-      button.disabled = true;
-      button.textContent = "SEARCHING...";
-      resultBox.className = "";
-      resultBox.style.display = "block";
-      resultBox.textContent = "Checking shipment information...";
+      button.disabled = true;
+      button.textContent = "SEARCHING...";
+      resultBox.className = "";
+      resultBox.style.display = "block";
+      resultBox.textContent = "Checking shipment information...";
 
-      try {
-        const { data, error } = await supabase.rpc("track_shipment", {
-          tracking_code: code
-        });
-        if (error) throw error;
+      try {
+        const { data, error } = await supabase.rpc("track_shipment", {
+          tracking_code: code
+        });
+        if (error) throw error;
 
-        const shipment = Array.isArray(data) ? data[0] : data;
-        if (!shipment) {
-          showMessage("No shipment was found for that tracking number. Please check the number and try again.", "error");
-          return;
-        }
+        const shipment = Array.isArray(data) ? data[0] : data;
+        if (!shipment) {
+          showMessage("No shipment was found for that tracking number. Please check the number and try again.", "error");
+          return;
+        }
 
-        resultBox.className = "success";
-        resultBox.replaceChildren();
-        const heading = document.createElement("h3");
-        heading.textContent = "Shipment Information";
-        resultBox.appendChild(heading);
-        addRow("Tracking Number", shipment.tracking_number || code, resultBox);
-        addRow("Origin", shipment.origin, resultBox);
-        addRow("Destination", shipment.destination, resultBox);
-        addRow("Status", shipment.status, resultBox);
-        addRow("Current Location", shipment.current_location, resultBox);
-        addRow("Estimated Delivery", shipment.estimated_delivery, resultBox);
-      } catch (error) {
-        console.error("Shipment tracking error:", error);
-        showMessage(
-          "Tracking could not be completed. Please check that the Supabase track_shipment function and its permissions are configured correctly.",
-          "error"
-        );
-      } finally {
-        button.disabled = false;
-        button.textContent = "TRACK NOW";
-      }
-    });
-  </script>
+        resultBox.className = "success";
+        resultBox.replaceChildren();
+        const heading = document.createElement("h3");
+        heading.textContent = "Shipment Information";
+        resultBox.appendChild(heading);
+        addRow("Tracking Number", shipment.tracking_number || code, resultBox);
+        addRow("Origin", shipment.origin, resultBox);
+        addRow("Destination", shipment.destination, resultBox);
+        addRow("Status", shipment.status, resultBox);
+        addRow("Current Location", shipment.current_location, resultBox);
+        addRow("Estimated Delivery", shipment.estimated_delivery, resultBox);
+      } catch (error) {
+        console.error("Shipment tracking error:", error);
+        showMessage(
+          "Tracking could not be completed. Please check that the Supabase track_shipment function and its permissions are configured correctly.",
+          "error"
+        );
+      } finally {
+        button.disabled = false;
+        button.textContent = "TRACK NOW";
+      }
+    });
+  </script>
 </body>
 </html>

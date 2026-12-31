@@ -42,14 +42,6 @@
       flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img {
-      width: 72px;
-      height: 64px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 5px;
-      padding: 3px;
-    }
     .brand-name {
       color: var(--yellow);
       font-size: clamp(19px, 3vw, 27px);
@@ -215,13 +207,10 @@
   </style>
 </head>
 
-<body>
-  <header>
+<body style="margin:0;background:#d40511;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">
+  <header style="background:#b9000b;border-bottom:4px solid #ffcc00;padding:15px 5%;">
     <div class="container header-inner">
       <a class="brand" href="#home" aria-label="DHL Express Logistics home">
-        <img src="./DHL-EXPRESS-LOGISTICS-LOGO.png.png"
-             alt="DHL Express Logistics logo"
-             onerror="this.style.display='none'">
         <span class="brand-name">DHL EXPRESS<br>LOGISTICS</span>
       </a>
 
@@ -236,7 +225,7 @@
   </header>
 
   <main>
-    <section class="hero" id="home">
+    <section class="hero" id="home" style="background-color:#b9000b;color:#ffffff;">
       <div class="container">
         <div class="hero-copy">
           <div class="eyebrow">Your shipment, our priority</div>
@@ -247,7 +236,7 @@
       </div>
     </section>
 
-    <section class="tracking-section" id="tracking">
+    <section class="tracking-section" id="tracking" style="background:#ffffff;color:#222222;">
       <div class="container">
         <h2 class="section-title">Track Your Shipment</h2>
         <p class="section-description">Enter your tracking number below to check the latest shipment information.</p>

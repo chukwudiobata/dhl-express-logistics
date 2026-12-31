@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Express Logistics | Global Delivery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#222}
+header{background:#202020;color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:bold;color:#ffcc00}
+nav a{color:white;text-decoration:none;margin:8px}
+.hero{background:#292929;color:white;text-align:center;padding:85px 20px}
+.hero h1{font-size:42px}
+.hero p{font-size:18px}
+.btn{background:#e52b2b;color:white;padding:14px 25px;border:0;border-radius:4px;cursor:pointer}
+.tracking{background:#ffcc00;padding:35px 15px;text-align:center}
+.tracking input{padding:15px;width:65%;max-width:450px;border:1px solid #ccc}
+section{padding:45px 7%;text-align:center}
+.services{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+.service{background:#f4f4f4;padding:25px;width:220px;border-radius:8px}
+footer{background:#202020;color:white;padding:30px;text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">EXPRESS LOGISTICS</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#services">Services</a>
+<a href="#tracking">Tracking</a>
+<a href="#contact">Contact</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>Your Trusted Delivery Partner</h1>
+<p>Fast, Reliable and Professional Logistics Services.</p>
+<p>Connecting businesses and people worldwide.</p>
+<a href="#tracking"><button class="btn">Track Shipment</button></a>
+</div>
+
+<div class="tracking" id="tracking">
+<h2>Track Your Shipment</h2>
+<input type="text" id="trackingNumber" placeholder="Enter tracking number">
+<button class="btn" onclick="trackPackage()">Track Now</button>
+<p id="result"></p>
+</div>
+
+<section id="services">
+<h2>Our Services</h2>
+<div class="services">
+<div class="service"><h3>International Shipping</h3><p>Worldwide delivery solutions.</p></div>
+<div class="service"><h3>Domestic Delivery</h3><p>Reliable local delivery.</p></div>
+<div class="service"><h3>Express Courier</h3><p>Fast parcel delivery.</p></div>
+<div class="service"><h3>Freight Forwarding</h3><p>Professional cargo services.</p></div>
+</div>
+</section>
+
+<section id="contact">
+<h2>Contact Us</h2>
+<p>Email: [Your verified company email]</p>
+<p>Phone: [Your verified company phone]</p>
+</section>
+
+<footer>
+<p>Express Logistics</p>
+<p>© 2026 All Rights Reserved.</p>
+</footer>
+
+<script>
+function trackPackage(){
+const number=document.getElementById("trackingNumber").value.trim();
+const result=document.getElementById("result");
+if(!number){
+result.textContent="Please enter a tracking number.";
+return;
+}
+result.textContent="Tracking database connection will be configured next.";
+}
+</script>
+
+</body>
+</html>

@@ -4,13 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Independent Logistics - Shipping, freight and delivery services.">
-<meta name="theme-color" content="#d40511">
-<title>Independent Logistics | Shipping and Delivery</title>
+<meta name="description" content="DHL EXPRESS LOGISTICS - International shipping, freight and delivery services.">
+<meta name="theme-color" content="#ff3333">
+<title>DHL EXPRESS LOGISTICS | International Shipping</title>
 
 <style>
 :root {
-  --red: #d40511;
+  --red: #ff3333;
   --yellow: #ffcc00;
   --white: #ffffff;
   --dark: #202020;
@@ -45,12 +45,14 @@ header {
 }
 
 .brand-name {
+  display: block;
   font-family: "Arial Black", Arial, sans-serif;
-  font-size: clamp(18px, 3.2vw, 32px);
+  font-size: clamp(16px, 3.2vw, 34px);
   font-weight: 900;
   color: var(--yellow);
   white-space: nowrap;
   letter-spacing: -1px;
+  line-height: 1.1;
   text-transform: uppercase;
   text-shadow: 2px 3px 0 rgba(0,0,0,.2);
 }
@@ -74,7 +76,7 @@ nav a:hover {
 .hero {
   min-height: 480px;
   background:
-    linear-gradient(90deg, rgba(120,0,0,.78), rgba(120,0,0,.25)),
+    linear-gradient(90deg, rgba(255,51,51,.75), rgba(255,51,51,.35)),
     url("https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=1800&q=85")
     center/cover no-repeat;
   color: white;
@@ -169,7 +171,7 @@ section {
 }
 
 .tracking-form button:hover {
-  background: #a90009;
+  background: #d91f1f;
 }
 
 .tracking-form button:disabled {
@@ -286,7 +288,7 @@ footer {
 <body>
 
 <header>
-  <div class="brand-name">INDEPENDENT LOGISTICS</div>
+  <div class="brand-name">DHL EXPRESS LOGISTICS</div>
 
   <nav>
     <a href="#home">Home</a>
@@ -301,11 +303,11 @@ footer {
 
 <section class="hero" id="home">
   <div class="hero-content">
-    <h1>YOUR TRUSTED SHIPPING AND LOGISTICS PARTNER</h1>
+    <h1>SHIP INTERNATIONALLY WITH DHL EXPRESS LOGISTICS</h1>
 
     <p>
       Connecting businesses and people through dependable
-      shipping, freight and delivery solutions.
+      international shipping, freight and delivery solutions.
     </p>
 
     <a class="yellow-button" href="#tracking">
@@ -319,8 +321,8 @@ footer {
   <h2 class="section-title">Track Your Shipment</h2>
 
   <p class="section-intro">
-    Enter your shipment tracking reference below to check
-    the latest available shipment information.
+    Enter your tracking reference below to check the latest
+    available shipment information.
   </p>
 
   <div class="tracking-box">
@@ -332,7 +334,7 @@ footer {
       <input
         type="text"
         id="tracking-number"
-        placeholder="Enter your LOG tracking reference"
+        placeholder="Enter your tracking number"
         autocomplete="off"
         required
       >
@@ -363,19 +365,19 @@ footer {
     <article class="service-card">
       <div class="service-icon">✈️</div>
       <h3>Air Freight</h3>
-      <p>Air cargo solutions for time-sensitive shipments.</p>
+      <p>International air cargo solutions for time-sensitive shipments.</p>
     </article>
 
     <article class="service-card">
       <div class="service-icon">🚢</div>
       <h3>Sea Freight</h3>
-      <p>Container shipping and ocean freight for large cargo.</p>
+      <p>Container shipping and ocean freight for large cargo shipments.</p>
     </article>
 
     <article class="service-card">
       <div class="service-icon">🚚</div>
       <h3>Road Transport</h3>
-      <p>Road transportation solutions for cargo and deliveries.</p>
+      <p>Road transportation solutions for cargo and commercial deliveries.</p>
     </article>
 
     <article class="service-card">
@@ -406,7 +408,7 @@ footer {
 
   <p class="section-intro">
     We focus on connecting customers and businesses through
-    freight, transportation and logistics services.
+    international freight, transportation and logistics services.
   </p>
 
   <img
@@ -434,7 +436,7 @@ footer {
 
     <article class="feature-card">
       <h3>Shipment Tracking</h3>
-      <p>Check available shipment updates using your tracking reference.</p>
+      <p>Check available shipment updates using your tracking number.</p>
     </article>
 
     <article class="feature-card">
@@ -459,7 +461,7 @@ footer {
 
     <p>
       Have a shipping or logistics enquiry?
-      Contact our team using our official business contact details.
+      Contact our team using your official business contact details.
     </p>
 
   </div>
@@ -470,13 +472,13 @@ footer {
 
 <footer>
 
-  <div class="footer-brand">INDEPENDENT LOGISTICS</div>
+  <div class="footer-brand">DHL EXPRESS LOGISTICS</div>
 
-  <p>Shipping, Freight and Delivery Services</p>
+  <p>International Shipping, Freight and Delivery Services</p>
 
   <p>
     &copy; <span id="year"></span>
-    Independent Logistics. All rights reserved.
+    DHL EXPRESS LOGISTICS. All rights reserved.
   </p>
 
 </footer>
@@ -491,7 +493,6 @@ const trackButton = document.getElementById("track-button");
 const trackingResult = document.getElementById("tracking-result");
 
 trackingForm.addEventListener("submit", function(event) {
-
   event.preventDefault();
 
   const trackingCode = trackingInput.value.trim();
@@ -508,7 +509,6 @@ trackingForm.addEventListener("submit", function(event) {
   window.location.href =
     "./track.html?tracking=" +
     encodeURIComponent(trackingCode);
-
 });
 </script>
 

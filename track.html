@@ -40,6 +40,13 @@
     .detail-label{font-size:12px;text-transform:uppercase;letter-spacing:.45px;color:var(--muted);font-weight:800;margin-bottom:6px}
     .detail-value{font-size:15px;font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap}
     .detail-wide{grid-column:1/-1}
+    .parties-card{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:18px;align-items:stretch;border:2px solid var(--yellow);border-radius:24px;padding:18px;background:linear-gradient(135deg,#fff 0%,#fffdf3 100%);margin:12px 0 20px;box-shadow:0 3px 12px #0000000d}
+    .party-col{min-width:0;padding:4px 8px}
+    .party-title{font-size:16px;font-weight:900;color:#fff;background:var(--red);border-radius:24px;padding:10px 14px;margin:0 0 13px;text-align:center}
+    .party-field{margin:10px 0;overflow-wrap:anywhere}
+    .party-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800;margin-bottom:3px}
+    .party-value{font-size:15px;font-weight:700;line-height:1.4;white-space:pre-wrap}
+    .party-divider{background:linear-gradient(180deg,transparent,var(--red),transparent);width:1px}
     .events{border-top:1px solid var(--line)}
     .event{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:13px 5px;border-bottom:1px solid var(--line)}
     .eventicon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#e5e7eb;color:#555;font-weight:900}
@@ -51,7 +58,7 @@
     .message{padding:18px;border-radius:12px;background:#fff;margin-top:14px;color:#555}
     .hidden{display:none!important}
     footer{text-align:center;color:#777;font-size:12px;padding:18px}
-    @media(max-width:650px){.hero{align-items:flex-start;flex-direction:column}.searchrow{flex-direction:column}button{width:100%}.steps{grid-template-columns:repeat(3,1fr);row-gap:18px}.step{font-size:11px}.content{padding:14px}.panelhead h2{font-size:21px}.event{grid-template-columns:32px 1fr;gap:9px}.eventbadge{grid-column:2;justify-self:start}.eventtitle{font-size:14px}}
+    @media(max-width:650px){.hero{align-items:flex-start;flex-direction:column}.searchrow{flex-direction:column}button{width:100%}.steps{grid-template-columns:repeat(3,1fr);row-gap:18px}.step{font-size:11px}.content{padding:14px}.panelhead h2{font-size:21px}.event{grid-template-columns:32px 1fr;gap:9px}.eventbadge{grid-column:2;justify-self:start}.eventtitle{font-size:14px}.parties-card{grid-template-columns:1fr;gap:8px;border-radius:20px;padding:12px}.party-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent)}.party-col{padding:4px 2px}.party-title{font-size:15px}}
   </style>
 </head>
 <body>
@@ -138,13 +145,14 @@
     }
 
     function renderShipmentDetails(shipment) {
-      const fields = [
-        ["Sender Full Name", shipment.sender_name],
-        ["Sender Phone Number", shipment.sender_phone],
-        ["Pickup Address", shipment.pickup_address, true],
-        ["Receiver Full Name", shipment.receiver_name],
-        ["Receiver Phone Number", shipment.receiver_phone],
-        ["Delivery Address", shipment.delivery_address, true],
+      const partyFields = (items) => items.map(([label, value]) => `
+        <div class="party-field">
+          <span class="party-label">${escapeHtml(label)}</span>
+          <div class="party-value">${displayValue(value)}</div>
+        </div>
+      `).join("");
+
+      const otherFields = [
         ["Package Quantity", shipment.package_quantity],
         ["Package Weight", shipment.package_weight, false, " kg"],
         ["Shipping Date", shipment.shipping_date ? dateText(shipment.shipping_date) : null],
@@ -154,12 +162,33 @@
         ["Tracking Number", shipment.tracking_number, true]
       ];
 
-      document.getElementById("shipmentDetails").innerHTML = fields.map(([label, value, wide, suffix]) => `
-        <div class="detail-card ${wide ? "detail-wide" : ""}">
-          <div class="detail-label">${escapeHtml(label)}</div>
-          <div class="detail-value">${displayValue(value, suffix || "")}</div>
+      document.getElementById("shipmentDetails").innerHTML = `
+        <div class="parties-card detail-wide">
+          <section class="party-col">
+            <h4 class="party-title">Sender Details</h4>
+            ${partyFields([
+              ["Full Name", shipment.sender_name],
+              ["Phone Number", shipment.sender_phone],
+              ["Pickup Address", shipment.pickup_address]
+            ])}
+          </section>
+          <div class="party-divider" aria-hidden="true"></div>
+          <section class="party-col">
+            <h4 class="party-title">Receiver Details</h4>
+            ${partyFields([
+              ["Full Name", shipment.receiver_name],
+              ["Phone Number", shipment.receiver_phone],
+              ["Delivery Address", shipment.delivery_address]
+            ])}
+          </section>
         </div>
-      `).join("");
+        ${otherFields.map(([label, value, wide, suffix]) => `
+          <div class="detail-card ${wide ? "detail-wide" : ""}">
+            <div class="detail-label">${escapeHtml(label)}</div>
+            <div class="detail-value">${displayValue(value, suffix || "")}</div>
+          </div>
+        `).join("")}
+      `;
     }
 
     function stageIndex(status) {

@@ -307,13 +307,16 @@ $("shipmentForm").addEventListener("submit",async event=>{
   const id=$("shipmentId").value;
   const record={
     sender_name:$("senderName").value.trim(),sender_phone:$("senderPhone").value.trim(),
-    pickup_address:$("pickupAddress").value.trim(),receiver_name:$("receiverName").value.trim(),
+    pickup_address:$("pickupAddress").value.trim(),
+    destination:$("deliveryAddress").value.trim(),
+    receiver_name:$("receiverName").value.trim(),
     receiver_phone:$("receiverPhone").value.trim(),delivery_address:$("deliveryAddress").value.trim(),
     package_quantity:Number($("packageQuantity").value),
     package_weight:$("packageWeight").value===""?null:Number($("packageWeight").value),
     shipping_date:$("shippingDate").value,estimated_delivery:$("estimatedDelivery").value||null,
     current_location:$("currentLocation").value.trim(),shipment_status:$("shipmentStatus").value
   };
+  if(!record.destination){notify("Enter the delivery address; it is saved as the shipment destination.","error");return;}
   if(!Number.isInteger(record.package_quantity)||record.package_quantity<1){notify("Package quantity must be a whole number of at least 1.","error");return;}
   if(record.package_weight!==null&&record.package_weight<0){notify("Package weight cannot be negative.","error");return;}
   $("saveButton").disabled=true;
@@ -486,8 +489,10 @@ function editShipment(id){
   const s=shipments.find(item=>item.id===id);if(!s)return;
   $("shipmentId").value=s.id;$("senderName").value=s.sender_name||"";
   $("senderPhone").value=s.sender_phone||"";$("pickupAddress").value=s.pickup_address||"";
-  $("receiverName").value=s.receiver_name||"";$("receiverPhone").value=s.receiver_phone||"";
-  $("deliveryAddress").value=s.delivery_address||"";$("packageQuantity").value=s.package_quantity||1;
+  $("receiverName").value=s.receiver_name||"";
+  $("receiverPhone").value=s.receiver_phone||"";
+  $("deliveryAddress").value=s.delivery_address||s.destination||"";
+  $("packageQuantity").value=s.package_quantity||1;
   $("packageWeight").value=s.package_weight??"";$("shippingDate").value=s.shipping_date||"";
   $("estimatedDelivery").value=s.estimated_delivery||"";$("currentLocation").value=s.current_location||"";
   $("shipmentStatus").value=s.shipment_status||"Pending";
@@ -533,7 +538,7 @@ function printLabel(s){
       <p><b>Pickup Address:</b> ${escapeHTML(s.pickup_address)}</p><hr>
       <p><b>Receiver:</b> ${escapeHTML(s.receiver_name)}</p>
       <p><b>Receiver Phone:</b> ${escapeHTML(s.receiver_phone)}</p>
-      <p><b>Delivery Address:</b> ${escapeHTML(s.delivery_address)}</p><hr>
+      <p><b>Delivery Address:</b> ${escapeHTML(s.delivery_address||s.destination)}</p><hr>
       <p><b>Package Quantity:</b> ${escapeHTML(s.package_quantity)}</p>
       <p><b>Package Weight:</b> ${escapeHTML(s.package_weight)} kg</p>
       <p><b>Shipping Date:</b> ${escapeHTML(s.shipping_date)}</p>

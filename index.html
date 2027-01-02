@@ -4,13 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="DHL Delivery Company- International shipping, freight and delivery services.">
-<meta name="theme-color" content="#ff3333">
-<title>DHL| International Shipping</title>
+<meta name="description" content="Independent Logistics - Shipping, freight and delivery services.">
+<meta name="theme-color" content="#d40511">
+<title>Independent Logistics | Shipping and Delivery</title>
 
 <style>
 :root {
-  --red: #ff3333;
+  --red: #d40511;
   --yellow: #ffcc00;
   --white: #ffffff;
   --dark: #202020;
@@ -45,14 +45,12 @@ header {
 }
 
 .brand-name {
-  display: block;
   font-family: "Arial Black", Arial, sans-serif;
-  font-size: clamp(16px, 3.2vw, 34px);
+  font-size: clamp(18px, 3.2vw, 32px);
   font-weight: 900;
   color: var(--yellow);
   white-space: nowrap;
   letter-spacing: -1px;
-  line-height: 1.1;
   text-transform: uppercase;
   text-shadow: 2px 3px 0 rgba(0,0,0,.2);
 }
@@ -76,7 +74,7 @@ nav a:hover {
 .hero {
   min-height: 480px;
   background:
-    linear-gradient(90deg, rgba(255,51,51,.75), rgba(255,51,51,.35)),
+    linear-gradient(90deg, rgba(120,0,0,.78), rgba(120,0,0,.25)),
     url("https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=1800&q=85")
     center/cover no-repeat;
   color: white;
@@ -171,24 +169,18 @@ section {
 }
 
 .tracking-form button:hover {
-  background: #d91f1f;
+  background: #a90009;
+}
+
+.tracking-form button:disabled {
+  opacity: .6;
+  cursor: wait;
 }
 
 #tracking-result {
   margin-top: 20px;
   text-align: left;
   overflow-wrap: anywhere;
-}
-
-.result-card {
-  background: #fff8e1;
-  border-left: 5px solid var(--yellow);
-  padding: 18px;
-  border-radius: 5px;
-}
-
-.result-card p {
-  margin: 7px 0;
 }
 
 .services-grid,
@@ -294,7 +286,7 @@ footer {
 <body>
 
 <header>
-  <div class="brand-name">DHL EXPRESS LOGISTICS</div>
+  <div class="brand-name">INDEPENDENT LOGISTICS</div>
 
   <nav>
     <a href="#home">Home</a>
@@ -309,40 +301,58 @@ footer {
 
 <section class="hero" id="home">
   <div class="hero-content">
-    <h1>SHIP INTERNATIONALLY WITH DHL EXPRESS LOGISTICS</h1>
+    <h1>YOUR TRUSTED SHIPPING AND LOGISTICS PARTNER</h1>
+
     <p>
       Connecting businesses and people through dependable
-      international shipping, freight and delivery solutions.
+      shipping, freight and delivery solutions.
     </p>
-    <a class="yellow-button" href="#tracking">Track Your Shipment</a>
+
+    <a class="yellow-button" href="#tracking">
+      Track Your Shipment
+    </a>
   </div>
 </section>
 
 <section class="tracking-section" id="tracking">
+
   <h2 class="section-title">Track Your Shipment</h2>
+
   <p class="section-intro">
-    Enter your tracking number below to check the latest shipment information.
+    Enter your shipment tracking reference below to check
+    the latest available shipment information.
   </p>
 
   <div class="tracking-box">
+
     <h3>Shipment Tracking</h3>
 
     <form class="tracking-form" id="tracking-form">
+
       <input
         type="text"
         id="tracking-number"
-        placeholder="Enter tracking number"
+        placeholder="Enter your LOG tracking reference"
+        autocomplete="off"
         required
       >
-      <button type="submit" id="track-button">TRACK NOW</button>
+
+      <button type="submit" id="track-button">
+        TRACK NOW
+      </button>
+
     </form>
 
     <div id="tracking-result" aria-live="polite"></div>
+
   </div>
+
 </section>
 
 <section id="services">
+
   <h2 class="section-title">Our Services</h2>
+
   <p class="section-intro">
     Shipping and logistics solutions designed to connect you
     with destinations around the world.
@@ -353,19 +363,19 @@ footer {
     <article class="service-card">
       <div class="service-icon">✈️</div>
       <h3>Air Freight</h3>
-      <p>International air cargo solutions for time-sensitive shipments.</p>
+      <p>Air cargo solutions for time-sensitive shipments.</p>
     </article>
 
     <article class="service-card">
       <div class="service-icon">🚢</div>
       <h3>Sea Freight</h3>
-      <p>Container shipping and ocean freight for large cargo shipments.</p>
+      <p>Container shipping and ocean freight for large cargo.</p>
     </article>
 
     <article class="service-card">
       <div class="service-icon">🚚</div>
       <h3>Road Transport</h3>
-      <p>Road transportation solutions for cargo and commercial deliveries.</p>
+      <p>Road transportation solutions for cargo and deliveries.</p>
     </article>
 
     <article class="service-card">
@@ -387,13 +397,16 @@ footer {
     </article>
 
   </div>
+
 </section>
 
 <section class="global-section" id="about">
+
   <h2 class="section-title">Connecting The World</h2>
+
   <p class="section-intro">
     We focus on connecting customers and businesses through
-    international freight, transportation and logistics services.
+    freight, transportation and logistics services.
   </p>
 
   <img
@@ -401,10 +414,13 @@ footer {
     src="https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=1400&q=85"
     alt="Cargo containers at a shipping port"
   >
+
 </section>
 
 <section>
+
   <h2 class="section-title">Why Choose Us?</h2>
+
   <p class="section-intro">
     Logistics support built around service, communication and reliability.
   </p>
@@ -418,7 +434,7 @@ footer {
 
     <article class="feature-card">
       <h3>Shipment Tracking</h3>
-      <p>Check available shipment updates using your tracking number.</p>
+      <p>Check available shipment updates using your tracking reference.</p>
     </article>
 
     <article class="feature-card">
@@ -432,120 +448,67 @@ footer {
     </article>
 
   </div>
+
 </section>
 
 <section class="contact-section" id="contact">
+
   <div class="contact-content">
+
     <h2 class="section-title">Contact Us</h2>
+
     <p>
-      Have a shipping or logistics enquiry? Contact our team
-      using your company's official contact details.
+      Have a shipping or logistics enquiry?
+      Contact our team using our official business contact details.
     </p>
+
   </div>
+
 </section>
 
 </main>
 
 <footer>
-  <div class="footer-brand">DHL EXPRESS LOGISTICS</div>
-  <p>SHIP INTERNATIONALLY WITH DHL EXPRESS LOGISTICS</p>
-  <p>&copy; <span id="year"></span> DHL EXPRESS LOGISTICS. All rights reserved.</p>
+
+  <div class="footer-brand">INDEPENDENT LOGISTICS</div>
+
+  <p>Shipping, Freight and Delivery Services</p>
+
+  <p>
+    &copy; <span id="year"></span>
+    Independent Logistics. All rights reserved.
+  </p>
+
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://jmypdzytnkymuzkenbwk.supabase.co";
-const SUPABASE_KEY = "sb_publishable_eeIfIPz-s7ra5rXkYnqD_Q_jIXG7Pr5";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
 document.getElementById("year").textContent =
   new Date().getFullYear();
 
 const trackingForm = document.getElementById("tracking-form");
 const trackingInput = document.getElementById("tracking-number");
-const trackingResult = document.getElementById("tracking-result");
 const trackButton = document.getElementById("track-button");
+const trackingResult = document.getElementById("tracking-result");
 
-function addResultLine(parent, label, value) {
-  const paragraph = document.createElement("p");
-  const strong = document.createElement("strong");
+trackingForm.addEventListener("submit", function(event) {
 
-  strong.textContent = label + ": ";
-  paragraph.appendChild(strong);
-  paragraph.appendChild(
-    document.createTextNode(
-      value === null || value === undefined || value === ""
-        ? "Not available"
-        : String(value)
-    )
-  );
-
-  parent.appendChild(paragraph);
-}
-
-trackingForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const trackingCode = trackingInput.value.trim();
 
   if (!trackingCode) {
-    trackingResult.textContent = "Please enter your tracking number.";
+    trackingResult.textContent =
+      "Please enter your tracking reference.";
     return;
   }
 
   trackButton.disabled = true;
-  trackButton.textContent = "SEARCHING...";
-  trackingResult.textContent = "Checking shipment information...";
+  trackButton.textContent = "PLEASE WAIT...";
 
-  try {
-    const { data, error } = await supabaseClient.rpc(
-      "track_shipment",
-      { tracking_code: trackingCode }
-    );
+  window.location.href =
+    "./track.html?tracking=" +
+    encodeURIComponent(trackingCode);
 
-    if (error) {
-      throw error;
-    }
-
-    const shipment = Array.isArray(data) ? data[0] : data;
-
-    if (!shipment) {
-      trackingResult.textContent =
-        "No shipment was found. Please check your tracking number.";
-      return;
-    }
-
-    trackingResult.replaceChildren();
-
-    const card = document.createElement("div");
-    card.className = "result-card";
-
-    const heading = document.createElement("h3");
-    heading.textContent = "Shipment Information";
-    card.appendChild(heading);
-
-    addResultLine(card, "Tracking Number", shipment.tracking_number);
-    addResultLine(card, "Origin", shipment.origin);
-    addResultLine(card, "Destination", shipment.destination);
-    addResultLine(card, "Status", shipment.status);
-    addResultLine(card, "Current Location", shipment.current_location);
-    addResultLine(card, "Estimated Delivery", shipment.estimated_delivery);
-
-    trackingResult.appendChild(card);
-
-  } catch (error) {
-    console.error("Tracking error:", error);
-    trackingResult.textContent =
-      "Unable to retrieve shipment information right now. Please try again later.";
-  } finally {
-    trackButton.disabled = false;
-    trackButton.textContent = "TRACK NOW";
-  }
 });
 </script>
 

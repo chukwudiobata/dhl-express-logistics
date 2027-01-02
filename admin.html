@@ -107,6 +107,7 @@ body *{visibility:hidden}
 <div class="stat">In Transit<strong id="transitCount">0</strong></div>
 <div class="stat">Delivered<strong id="deliveredCount">0</strong></div>
 <div class="stat">Delayed<strong id="delayedCount">0</strong></div>
+<div class="stat">On-Hold<strong id="onHoldCount">0</strong></div>
 </div>
 
 <section class="panel">
@@ -129,7 +130,7 @@ body *{visibility:hidden}
 <div><label for="shipmentStatus">Shipment Status</label>
 <select id="shipmentStatus">
 <option>Pending</option><option>Processing</option><option>In Transit</option>
-<option>Out for Delivery</option><option>Delivered</option><option>Delayed</option>
+<option>Out for Delivery</option><option>On-Hold</option><option>Delivered</option><option>Delayed</option>
 </select></div>
 </div>
 <button type="submit" id="saveButton">Register Shipment</button>
@@ -350,6 +351,7 @@ async function loadShipments(){
   $("transitCount").textContent=shipments.filter(s=>s.shipment_status==="In Transit").length;
   $("deliveredCount").textContent=shipments.filter(s=>s.shipment_status==="Delivered").length;
   $("delayedCount").textContent=shipments.filter(s=>s.shipment_status==="Delayed").length;
+  $("onHoldCount").textContent=shipments.filter(s=>String(s.shipment_status||"").toLowerCase().replace(/[ _]/g,"-")==="on-hold").length;
   renderShipments();populateActivityShipments();
 }
 function addCell(row,value){

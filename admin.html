@@ -53,8 +53,8 @@ body *{visibility:hidden}
 </head>
 <body>
 <header>
-<h1>LOGISTICS ADMIN DASHBOARD</h1>
-<p>Administrator Shipment Dashboard</p>
+<h1>DHL EXPRESS LOGISTICS</h1>
+<p>Administrator Dashboard</p>
 </header>
 
 <main class="container">
@@ -375,11 +375,46 @@ function renderShipments(){
     history.addEventListener("click",()=>loadHistory(s));
     const label=document.createElement("button");label.className="small";label.textContent="Print Label / QR";
     label.addEventListener("click",()=>printLabel(s));
-    cell.append(edit,history,label);row.appendChild(cell);body.appendChild(row);
+    const del=document.createElement("button");del.className="small";del.style.background="#8b0000";del.textContent="Delete";
+    del.addEventListener("click",()=>deleteShipment(s));
+    cell.append(edit,history,label,del);row.appendChild(cell);body.appendChild(row);
   });
 }
 $("searchInput").addEventListener("input",renderShipments);
 $("refreshButton").addEventListener("click",loadShipments);
+
+/* Delete a shipment and its tracking events after explicit confirmation */
+async function deleteShipment(shipment){
+  const tracking=shipment.tracking_number||"this shipment";
+  const confirmed=confirm(
+    "Permanently delete shipment "+tracking+"?\\n\\n"+
+    "This will also delete its tracking history. This action cannot be undone."
+  );
+  if(!confirmed)return;
+
+  clearNotify();
+  const buttons=[...$("shipmentTable").querySelectorAll("button")];
+  buttons.forEach(button=>button.disabled=true);
+  try{
+    const {error:eventError}=await supabaseClient
+      .from("shipment_events").delete().eq("shipment_id",shipment.id);
+    if(eventError)throw new Error("Could not delete tracking history: "+eventError.message);
+
+    const {error:shipmentError}=await supabaseClient
+      .from("shipments").delete().eq("id",shipment.id);
+    if(shipmentError)throw new Error("Could not delete shipment: "+shipmentError.message);
+
+    if($("shipmentId").value===shipment.id)resetForm();
+    await loadShipments();
+    $("historyArea").textContent="Select History on a shipment to view its updates.";
+    notify("Shipment "+tracking+" and its tracking history were deleted.");
+  }catch(error){
+    notify(error.message||"Could not delete shipment.","error");
+    await loadShipments();
+  }finally{
+    buttons.forEach(button=>button.disabled=false);
+  }
+}
 
 function populateActivityShipments(){
   const select=$("activityTracking");select.replaceChildren();

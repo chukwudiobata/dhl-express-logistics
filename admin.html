@@ -1,405 +1,542 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Logistics Admin Dashboard</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent Logistics Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
-:root {
-  --red: #ff3333;
-  --yellow: #ffcc00;
-  --dark: #202020;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f2f2f2;
-  color: #222;
-}
-
-header {
-  background: var(--red);
-  color: white;
-  padding: 20px;
-  font-size: 22px;
-  font-weight: bold;
-}
-
-main {
-  max-width: 1000px;
-  margin: 25px auto;
-  padding: 15px;
-}
-
-.card {
-  background: white;
-  padding: 22px;
-  margin-bottom: 20px;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px #0001;
-}
-
-input, select, button {
-  width: 100%;
-  padding: 13px;
-  margin: 7px 0;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 15px;
-}
-
-button {
-  background: var(--red);
-  color: white;
-  border: 0;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button.secondary {
-  background: #333;
-}
-
-h2 { color: var(--dark); }
-
-#dashboard { display: none; }
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 650px;
-}
-
-th, td {
-  border-bottom: 1px solid #ddd;
-  padding: 12px;
-  text-align: left;
-}
-
-th { background: #eee; }
-
-.table-wrap { overflow-x: auto; }
-
-#message {
-  padding: 10px;
-  margin-top: 10px;
-  overflow-wrap: anywhere;
-}
-
-@media(max-width:600px) {
-  main { margin: 10px auto; }
-  .card { padding: 15px; }
+*{box-sizing:border-box}
+body{margin:0;background:#f3f4f6;color:#222;font-family:Arial,sans-serif}
+header{background:#bd0000;color:#fff;padding:20px;text-align:center}
+header h1{margin:0;font-size:23px;font-weight:900}
+header p{margin:7px 0 0}
+.container{width:95%;max-width:1150px;margin:24px auto}
+.panel{background:#fff;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 10px #0001}
+h2{color:#b90000;margin:0 0 15px}
+label{display:block;font-weight:bold;font-size:14px;margin-top:9px}
+input,select,button{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:6px;font:inherit}
+button{background:#bd0000;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#333}
+button.yellow{background:#ffcc00;color:#222}
+button.small{width:auto;padding:8px 10px;margin:3px;font-size:12px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:#fff;padding:17px;border-radius:9px;text-align:center;box-shadow:0 2px 8px #0001}
+.stat strong{display:block;color:#bd0000;font-size:25px;margin-top:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:760px;border-collapse:collapse}
+th,td{padding:11px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
+th{background:#f1f1f1}
+#message{padding:10px 0;font-weight:bold;overflow-wrap:anywhere}
+#message.error{color:#a00000}
+#message.success{color:#176b2c}
+#historyArea{overflow-x:auto}
+#printArea{display:none}
+footer{text-align:center;padding:20px;color:#777;font-size:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+@media print{
+body *{visibility:hidden}
+#printArea,#printArea *{visibility:visible}
+#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:20px}
 }
 </style>
 </head>
-
 <body>
+<header>
+<h1>YOUR LOGISTICS COMPANY</h1>
+<p>Administrator Shipment Dashboard</p>
+</header>
 
-<header>LOGISTICS ADMINISTRATION</header>
+<main class="container">
+<div id="message" role="status"></div>
 
-<main>
-
-<section id="login" class="card">
+<section id="loginPanel" class="panel">
 <h2>Administrator Login</h2>
-
 <form id="loginForm">
-<input
-type="email"
-id="email"
-placeholder="Administrator email"
-required>
-
-<input
-type="password"
-id="password"
-placeholder="Password"
-required>
-
-<button type="submit">LOGIN</button>
+<label for="loginEmail">Administrator email</label>
+<input id="loginEmail" type="email" autocomplete="username" required>
+<label for="loginPassword">Password</label>
+<input id="loginPassword" type="password" autocomplete="current-password" required>
+<button type="submit" id="loginButton">Sign In</button>
 </form>
-
-<p id="message"></p>
+<button type="button" class="secondary" id="forgotButton">Forgot Password?</button>
 </section>
 
-<section id="dashboard">
-
-<div class="card">
-<h2>Welcome, Administrator</h2>
-<button class="secondary" id="logout">Logout</button>
-</div>
-
-<div class="card">
-<h2>Register Shipment</h2>
-
-<form id="shipmentForm">
-
-<input id="tracking"
-placeholder="Tracking number"
-required>
-
-<input id="sender"
-placeholder="Sender name"
-required>
-
-<input id="receiver"
-placeholder="Receiver name"
-required>
-
-<input id="origin"
-placeholder="Origin"
-required>
-
-<input id="destination"
-placeholder="Destination"
-required>
-
-<input id="location"
-placeholder="Current location">
-
-<select id="status">
-<option>Registered</option>
-<option>Processing</option>
-<option>In Transit</option>
-<option>Arrived at Facility</option>
-<option>Out for Delivery</option>
-<option>Delivered</option>
-</select>
-
-<label>Estimated delivery</label>
-<input type="date" id="delivery">
-
-<button type="submit">SAVE SHIPMENT</button>
+<section id="forgotPanel" class="panel hidden">
+<h2>Reset Password</h2>
+<p>Enter your administrator email address. Supabase will send a reset link.</p>
+<form id="forgotForm">
+<label for="resetEmail">Administrator email</label>
+<input id="resetEmail" type="email" required>
+<button type="submit">Send Reset Link</button>
 </form>
+<button type="button" class="secondary" id="backLogin">Back to Login</button>
+</section>
 
-<p id="shipmentMessage"></p>
+<section id="newPasswordPanel" class="panel hidden">
+<h2>Create a New Password</h2>
+<form id="newPasswordForm">
+<label for="newPassword">New password (at least 8 characters)</label>
+<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+<label for="confirmPassword">Confirm new password</label>
+<input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+<button type="submit">Save New Password</button>
+</form>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Dashboard Overview</h2>
+<p id="adminInfo"></p>
+<button type="button" class="secondary" id="logoutButton">Logout</button>
 </div>
 
-<div class="card">
+<div class="stats">
+<div class="stat">Total Shipments<strong id="totalCount">0</strong></div>
+<div class="stat">Pending<strong id="pendingCount">0</strong></div>
+<div class="stat">In Transit<strong id="transitCount">0</strong></div>
+<div class="stat">Delivered<strong id="deliveredCount">0</strong></div>
+<div class="stat">Delayed<strong id="delayedCount">0</strong></div>
+</div>
+
+<section class="panel">
+<h2 id="formTitle">Register New Shipment</h2>
+<p>Tracking references are generated automatically by the database.</p>
+<form id="shipmentForm">
+<input type="hidden" id="shipmentId">
+<div class="grid">
+<div><label for="senderName">Sender Full Name</label><input id="senderName" required></div>
+<div><label for="senderPhone">Sender Phone Number</label><input id="senderPhone" type="tel" required></div>
+<div class="full"><label for="pickupAddress">Pickup Address</label><input id="pickupAddress" required></div>
+<div><label for="receiverName">Receiver Full Name</label><input id="receiverName" required></div>
+<div><label for="receiverPhone">Receiver Phone Number</label><input id="receiverPhone" type="tel" required></div>
+<div class="full"><label for="deliveryAddress">Delivery Address</label><input id="deliveryAddress" required></div>
+<div><label for="packageQuantity">Package Quantity</label><input id="packageQuantity" type="number" min="1" step="1" value="1" required></div>
+<div><label for="packageWeight">Package Weight (kg)</label><input id="packageWeight" type="number" min="0" step="0.01"></div>
+<div><label for="shippingDate">Shipping Date</label><input id="shippingDate" type="date" required></div>
+<div><label for="estimatedDelivery">Estimated Delivery Date</label><input id="estimatedDelivery" type="date"></div>
+<div><label for="currentLocation">Current Shipment Location</label><input id="currentLocation" required></div>
+<div><label for="shipmentStatus">Shipment Status</label>
+<select id="shipmentStatus">
+<option>Pending</option><option>Processing</option><option>In Transit</option>
+<option>Out for Delivery</option><option>Delivered</option><option>Delayed</option>
+</select></div>
+</div>
+<button type="submit" id="saveButton">Register Shipment</button>
+<button type="button" class="secondary hidden" id="cancelEdit">Cancel Editing</button>
+</form>
+</section>
+
+<section class="panel">
 <h2>Shipment Records</h2>
-
-<button id="refresh">Refresh Shipments</button>
-
+<input id="searchInput" type="search" placeholder="Search tracking number, sender or receiver">
+<button type="button" class="secondary" id="refreshButton">Refresh Shipments</button>
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>Tracking Number</th>
-<th>Receiver</th>
-<th>Destination</th>
-<th>Status</th>
-<th>Update</th>
-</tr>
-</thead>
-<tbody id="shipmentRows"></tbody>
+<thead><tr><th>Tracking Number</th><th>Sender</th><th>Receiver</th><th>Status</th><th>Location</th><th>Actions</th></tr></thead>
+<tbody id="shipmentTable"><tr><td colspan="6">Loading...</td></tr></tbody>
 </table>
 </div>
-</div>
+</section>
 
+<section class="panel">
+<h2>Shipment History</h2>
+<div id="historyArea">Select History on a shipment to view its updates.</div>
+</section>
 </section>
 </main>
 
+<div id="printArea"></div>
+<footer>Independent Logistics Administration System</footer>
+
 <script type="module">
+import { supabaseClient } from "./supabase.js";
 
-import { supabaseClient } from './supabase.js';
+/* Replace this with the exact administrator email authorized in Supabase. */
+const ADMIN_EMAIL = "dhlexpress1864@hotmail.com";
+const $ = id => document.getElementById(id);
+let shipments = [];
 
-const supabase = supabaseClient;
-
-const login = document.getElementById('login');
-const dashboard = document.getElementById('dashboard');
-const message = document.getElementById('message');
-
-async function showDashboard() {
-  const { data: { user } } =
-    await supabase.auth.getUser();
-
-  if (!user ||
-      user.email !== 'dhlexpress1864@hotmail.com') {
-    await supabase.auth.signOut();
-    login.style.display = 'block';
-    dashboard.style.display = 'none';
+function notify(text, type="success") {
+  $("message").textContent = text;
+  $("message").className = type;
+}
+function clearNotify() {
+  $("message").textContent = "";
+  $("message").className = "";
+}
+function showOnly(panelId) {
+  ["loginPanel","forgotPanel","newPasswordPanel","dashboard"].forEach(id =>
+    $(id).classList.toggle("hidden", id !== panelId)
+  );
+}
+function authorized(user) {
+  return user && user.email &&
+    user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+}
+async function openDashboard(user) {
+  if (!authorized(user)) {
+    await supabaseClient.auth.signOut();
+    showOnly("loginPanel");
+    notify("This account is not authorized for this dashboard.", "error");
     return;
   }
-
-  login.style.display = 'none';
-  dashboard.style.display = 'block';
-
-  loadShipments();
+  $("adminInfo").textContent = "Signed in as " + user.email;
+  showOnly("dashboard");
+  await loadShipments();
 }
 
-document.getElementById('loginForm')
-.addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const email =
-    document.getElementById('email').value;
-
-  const password =
-    document.getElementById('password').value;
-
-  message.textContent = 'Signing in...';
-
-  const { error } =
-    await supabase.auth.signInWithPassword({
-      email,
-      password
+/* Login */
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearNotify();
+  $("loginButton").disabled = true;
+  try {
+    const {data,error} = await supabaseClient.auth.signInWithPassword({
+      email: $("loginEmail").value.trim(),
+      password: $("loginPassword").value
     });
+    if (error) throw error;
+    if (!authorized(data.user)) {
+      await supabaseClient.auth.signOut();
+      throw new Error("This account is not authorized for the admin dashboard.");
+    }
+    $("loginPassword").value = "";
+    notify("Signed in successfully.");
+    await openDashboard(data.user);
+  } catch (error) {
+    notify(error.message, "error");
+  } finally {
+    $("loginButton").disabled = false;
+  }
+});
 
-  if (error) {
-    message.textContent = error.message;
+/* Password recovery */
+$("forgotButton").addEventListener("click", () => {
+  clearNotify();
+  showOnly("forgotPanel");
+});
+$("backLogin").addEventListener("click", () => {
+  clearNotify();
+  showOnly("loginPanel");
+});
+$("forgotForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearNotify();
+  const email = $("resetEmail").value.trim();
+  if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+    notify("Enter the authorized administrator email address.", "error");
     return;
   }
-
-  await showDashboard();
+  try {
+    const redirectTo = new URL("./admin.html", window.location.href).href;
+    const {error} = await supabaseClient.auth.resetPasswordForEmail(email, {redirectTo});
+    if (error) throw error;
+    notify("If the address is registered, a password reset email will be sent. Check your inbox.");
+  } catch (error) {
+    notify(error.message, "error");
+  }
+});
+$("newPasswordForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearNotify();
+  const password = $("newPassword").value;
+  if (password !== $("confirmPassword").value) {
+    notify("The passwords do not match.", "error");
+    return;
+  }
+  if (password.length < 8) {
+    notify("Use at least 8 characters.", "error");
+    return;
+  }
+  try {
+    const {error} = await supabaseClient.auth.updateUser({password});
+    if (error) throw error;
+    $("newPasswordForm").reset();
+    await supabaseClient.auth.signOut();
+    showOnly("loginPanel");
+    notify("Password updated. You can now sign in.");
+  } catch (error) {
+    notify(error.message, "error");
+  }
+});
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    showOnly("newPasswordPanel");
+    notify("Enter and confirm your new password.");
+  } else if (event === "SIGNED_OUT") {
+    showOnly("loginPanel");
+  }
 });
 
-document.getElementById('logout')
-.addEventListener('click', async () => {
-  await supabase.auth.signOut();
-  location.reload();
+/* Logout */
+$("logoutButton").addEventListener("click", async () => {
+  const {error} = await supabaseClient.auth.signOut();
+  if (error) notify(error.message, "error");
+  else {
+    showOnly("loginPanel");
+    notify("You have signed out.");
+  }
 });
 
-document.getElementById('shipmentForm')
-.addEventListener('submit', async (e) => {
-  e.preventDefault();
+/* Shipment form */
+function resetForm() {
+  $("shipmentForm").reset();
+  $("shipmentId").value = "";
+  $("packageQuantity").value = "1";
+  $("formTitle").textContent = "Register New Shipment";
+  $("saveButton").textContent = "Register Shipment";
+  $("cancelEdit").classList.add("hidden");
+}
+$("cancelEdit").addEventListener("click", resetForm);
 
-  const shipment = {
-    tracking_number:
-      document.getElementById('tracking').value.trim(),
-
-    sender_name:
-      document.getElementById('sender').value.trim(),
-
-    receiver_name:
-      document.getElementById('receiver').value.trim(),
-
-    origin:
-      document.getElementById('origin').value.trim(),
-
-    destination:
-      document.getElementById('destination').value.trim(),
-
-    current_location:
-      document.getElementById('location').value.trim(),
-
-    shipment_status:
-      document.getElementById('status').value,
-
-    estimated_delivery:
-      document.getElementById('delivery').value || null
+$("shipmentForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearNotify();
+  const id = $("shipmentId").value;
+  const record = {
+    sender_name: $("senderName").value.trim(),
+    sender_phone: $("senderPhone").value.trim(),
+    pickup_address: $("pickupAddress").value.trim(),
+    receiver_name: $("receiverName").value.trim(),
+    receiver_phone: $("receiverPhone").value.trim(),
+    delivery_address: $("deliveryAddress").value.trim(),
+    package_quantity: Number($("packageQuantity").value),
+    package_weight: $("packageWeight").value === "" ? null : Number($("packageWeight").value),
+    shipping_date: $("shippingDate").value,
+    estimated_delivery: $("estimatedDelivery").value || null,
+    current_location: $("currentLocation").value.trim(),
+    shipment_status: $("shipmentStatus").value
   };
-
-  const { error } = await supabase
-    .from('shipments')
-    .insert([shipment]);
-
-  const result =
-    document.getElementById('shipmentMessage');
-
-  if (error) {
-    result.textContent = 'Error: ' + error.message;
+  if (!Number.isInteger(record.package_quantity) || record.package_quantity < 1) {
+    notify("Package quantity must be a whole number of at least 1.", "error");
+    return;
+  }
+  if (record.package_weight !== null && record.package_weight < 0) {
+    notify("Package weight cannot be negative.", "error");
     return;
   }
 
-  result.textContent = 'Shipment saved successfully!';
+  $("saveButton").disabled = true;
+  try {
+    let result;
+    if (id) {
+      result = await supabaseClient.from("shipments").update(record).eq("id", id).select().single();
+    } else {
+      /* The database trigger generates the LOG- tracking reference. */
+      result = await supabaseClient.from("shipments").insert(record).select().single();
+    }
+    if (result.error) throw result.error;
+    const shipment = result.data;
 
-  e.target.reset();
-  loadShipments();
+    /* Add a history event on creation or when status/location changes. */
+    const old = shipments.find(item => item.id === id);
+    const changed = !id || !old ||
+      old.shipment_status !== record.shipment_status ||
+      old.current_location !== record.current_location;
+    if (changed) {
+      const {error:eventError} = await supabaseClient.from("shipment_events").insert({
+        shipment_id: shipment.id,
+        event_status: record.shipment_status,
+        event_location: record.current_location
+      });
+      if (eventError) throw eventError;
+    }
+
+    resetForm();
+    await loadShipments();
+    notify(id ? "Shipment updated." : "Shipment registered. Internal tracking reference: " + shipment.tracking_number);
+  } catch (error) {
+    notify(error.message || "Could not save shipment.", "error");
+  } finally {
+    $("saveButton").disabled = false;
+  }
 });
 
+/* Shipment records and statistics */
 async function loadShipments() {
-  const { data, error } = await supabase
-    .from('shipments')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  const rows =
-    document.getElementById('shipmentRows');
-
-  rows.innerHTML = '';
-
+  const {data,error} = await supabaseClient.from("shipments")
+    .select("*").order("created_at", {ascending:false});
   if (error) {
-    rows.innerHTML =
-      '<tr><td colspan="5">Unable to load records.</td></tr>';
+    notify("Could not load shipments: " + error.message, "error");
     return;
   }
-
-  data.forEach(item => {
-    const tr = document.createElement('tr');
-
-    const values = [
-      item.tracking_number,
-      item.receiver_name,
-      item.destination,
-      item.shipment_status
-    ];
-
-    values.forEach(value => {
-      const td = document.createElement('td');
-      td.textContent = value || '';
-      tr.appendChild(td);
-    });
-
-    const action = document.createElement('td');
-    const select = document.createElement('select');
-
-    [
-      'Registered',
-      'Processing',
-      'In Transit',
-      'Arrived at Facility',
-      'Out for Delivery',
-      'Delivered'
-    ].forEach(status => {
-      const option = document.createElement('option');
-      option.value = status;
-      option.textContent = status;
-      select.appendChild(option);
-    });
-
-    select.value = item.shipment_status;
-
-    const update = document.createElement('button');
-    update.textContent = 'Update';
-
-    update.addEventListener('click', async () => {
-      const { error } = await supabase
-        .from('shipments')
-        .update({
-          shipment_status: select.value,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', item.id);
-
-      if (error) {
-        alert(error.message);
-        return;
-      }
-
-      alert('Shipment status updated.');
-      loadShipments();
-    });
-
-    action.append(select, update);
-    tr.appendChild(action);
-    rows.appendChild(tr);
+  shipments = data || [];
+  $("totalCount").textContent = shipments.length;
+  $("pendingCount").textContent = shipments.filter(s => s.shipment_status === "Pending").length;
+  $("transitCount").textContent = shipments.filter(s => s.shipment_status === "In Transit").length;
+  $("deliveredCount").textContent = shipments.filter(s => s.shipment_status === "Delivered").length;
+  $("delayedCount").textContent = shipments.filter(s => s.shipment_status === "Delayed").length;
+  renderShipments();
+}
+function addCell(row, value) {
+  const cell = document.createElement("td");
+  cell.textContent = value == null || value === "" ? "—" : String(value);
+  row.appendChild(cell);
+}
+function renderShipments() {
+  const q = $("searchInput").value.trim().toLowerCase();
+  const filtered = shipments.filter(s =>
+    [s.tracking_number,s.sender_name,s.receiver_name].some(v => (v || "").toLowerCase().includes(q))
+  );
+  const body = $("shipmentTable");
+  body.replaceChildren();
+  if (!filtered.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 6;
+    cell.textContent = "No shipments found.";
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+  filtered.forEach(s => {
+    const row = document.createElement("tr");
+    addCell(row,s.tracking_number);
+    addCell(row,s.sender_name);
+    addCell(row,s.receiver_name);
+    addCell(row,s.shipment_status);
+    addCell(row,s.current_location);
+    const cell = document.createElement("td");
+    const edit = document.createElement("button");
+    edit.className = "small yellow";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => editShipment(s.id));
+    const history = document.createElement("button");
+    history.className = "small secondary";
+    history.textContent = "History";
+    history.addEventListener("click", () => loadHistory(s));
+    const label = document.createElement("button");
+    label.className = "small";
+    label.textContent = "Print Label / QR";
+    label.addEventListener("click", () => printLabel(s));
+    cell.append(edit,history,label);
+    row.appendChild(cell);
+    body.appendChild(row);
   });
 }
+$("searchInput").addEventListener("input", renderShipments);
+$("refreshButton").addEventListener("click", loadShipments);
 
-document.getElementById('refresh')
-.addEventListener('click', loadShipments);
-
-const { data: { session } } =
-  await supabase.auth.getSession();
-
-if (session) {
-  await showDashboard();
+/* Edit */
+function editShipment(id) {
+  const s = shipments.find(item => item.id === id);
+  if (!s) return;
+  $("shipmentId").value = s.id;
+  $("senderName").value = s.sender_name || "";
+  $("senderPhone").value = s.sender_phone || "";
+  $("pickupAddress").value = s.pickup_address || "";
+  $("receiverName").value = s.receiver_name || "";
+  $("receiverPhone").value = s.receiver_phone || "";
+  $("deliveryAddress").value = s.delivery_address || "";
+  $("packageQuantity").value = s.package_quantity || 1;
+  $("packageWeight").value = s.package_weight ?? "";
+  $("shippingDate").value = s.shipping_date || "";
+  $("estimatedDelivery").value = s.estimated_delivery || "";
+  $("currentLocation").value = s.current_location || "";
+  $("shipmentStatus").value = s.shipment_status || "Pending";
+  $("formTitle").textContent = "Edit Shipment";
+  $("saveButton").textContent = "Save Changes";
+  $("cancelEdit").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
+/* History */
+async function loadHistory(shipment) {
+  $("historyArea").textContent = "Loading history...";
+  const {data,error} = await supabaseClient.from("shipment_events")
+    .select("*").eq("shipment_id",shipment.id).order("event_date",{ascending:false});
+  if (error) {
+    $("historyArea").textContent = "Unable to load history: " + error.message;
+    return;
+  }
+  $("historyArea").replaceChildren();
+  const heading = document.createElement("p");
+  heading.textContent = "History for " + shipment.tracking_number;
+  $("historyArea").appendChild(heading);
+  if (!data || !data.length) {
+    const p = document.createElement("p");
+    p.textContent = "No history has been recorded yet.";
+    $("historyArea").appendChild(p);
+    return;
+  }
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  thead.innerHTML = "<tr><th>Status</th><th>Location</th><th>Date</th></tr>";
+  table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  data.forEach(event => {
+    const row = document.createElement("tr");
+    addCell(row,event.event_status);
+    addCell(row,event.event_location);
+    addCell(row,new Date(event.event_date).toLocaleString());
+    tbody.appendChild(row);
+  });
+  table.appendChild(tbody);
+  $("historyArea").appendChild(table);
+}
+
+/* Printable label and QR code */
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+function printLabel(s) {
+  const trackingUrl = new URL("./track.html", window.location.href);
+  trackingUrl.searchParams.set("tracking", s.tracking_number);
+  const area = $("printArea");
+  area.innerHTML = `
+    <div style="max-width:650px;margin:auto;border:2px solid #222;padding:24px">
+      <h2 style="text-align:center">YOUR LOGISTICS COMPANY</h2>
+      <h3>SHIPMENT LABEL</h3>
+      <p><b>Internal Tracking Reference:</b> ${escapeHTML(s.tracking_number)}</p>
+      <hr>
+      <p><b>Sender:</b> ${escapeHTML(s.sender_name)}</p>
+      <p><b>Sender Phone:</b> ${escapeHTML(s.sender_phone)}</p>
+      <p><b>Pickup Address:</b> ${escapeHTML(s.pickup_address)}</p>
+      <hr>
+      <p><b>Receiver:</b> ${escapeHTML(s.receiver_name)}</p>
+      <p><b>Receiver Phone:</b> ${escapeHTML(s.receiver_phone)}</p>
+      <p><b>Delivery Address:</b> ${escapeHTML(s.delivery_address)}</p>
+      <hr>
+      <p><b>Package Quantity:</b> ${escapeHTML(s.package_quantity)}</p>
+      <p><b>Package Weight:</b> ${escapeHTML(s.package_weight)} kg</p>
+      <p><b>Shipping Date:</b> ${escapeHTML(s.shipping_date)}</p>
+      <p><b>Estimated Delivery:</b> ${escapeHTML(s.estimated_delivery)}</p>
+      <p><b>Status:</b> ${escapeHTML(s.shipment_status)}</p>
+      <p><b>Current Location:</b> ${escapeHTML(s.current_location)}</p>
+      <div id="qrCode" style="display:flex;justify-content:center;margin:20px"></div>
+      <p style="text-align:center;font-size:12px">Scan to open the shipment tracking page.</p>
+      <p style="font-size:10px;word-break:break-all;text-align:center">${escapeHTML(trackingUrl.href)}</p>
+    </div>`;
+  if (window.QRCode) {
+    new QRCode(area.querySelector("#qrCode"),{text:trackingUrl.href,width:150,height:150});
+  } else {
+    area.querySelector("#qrCode").textContent = "QR code could not load.";
+  }
+  window.print();
+}
+
+/* Restore existing login session */
+(async function init() {
+  try {
+    const {data,error} = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (data.session && authorized(data.session.user)) {
+      await openDashboard(data.session.user);
+    } else {
+      showOnly("loginPanel");
+    }
+  } catch (error) {
+    showOnly("loginPanel");
+    notify("Supabase initialization error: " + error.message, "error");
+  }
+})();
 </script>
 </body>
 </html>

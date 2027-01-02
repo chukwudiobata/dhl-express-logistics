@@ -27,10 +27,10 @@
     .content{padding:20px}
     .statusline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
     .pill{display:inline-block;border-radius:30px;padding:7px 14px;font-weight:800;background:#fee2e2;color:#b91c1c}
-    .pill.done{background:#dcfce7;color:#166534}
+    .pill.done{background:#dcfce7;color:#166534}.pill.hold{background:#ffedd5;color:#9a3412}
     .progress{height:9px;border-radius:20px;background:#e5e5e5;overflow:hidden;margin:14px 0 8px}
     .progress>div{height:100%;background:var(--green);width:0;transition:width .3s}
-    .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:16px 0 23px}
+    .steps{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0 23px}
     .step{text-align:center;position:relative;font-size:12px;font-weight:700;color:#777}
     .step .dot{width:35px;height:35px;border-radius:50%;margin:0 auto 8px;background:#9ca3af;color:#fff;display:grid;place-items:center;font-size:17px;position:relative;z-index:1}
     .step.done .dot{background:var(--green)}.step.current .dot{background:var(--red);outline:4px solid #fee2e2}
@@ -102,6 +102,7 @@
       "In Transit",
       "Arrived at Destination Facility",
       "Out for Delivery",
+      "On-Hold",
       "Delivered"
     ];
 
@@ -125,7 +126,8 @@
 
     function stageIndex(status) {
       const s = normalized(status);
-      if (s.includes("deliver") && !s.includes("out for")) return 5;
+      if (s.includes("on hold") || s.includes("on-hold") || s.includes("hold")) return 5;
+      if (s.includes("deliver") && !s.includes("out for")) return 6;
       if (s.includes("out for delivery")) return 4;
       if (s.includes("destination") || s.includes("arrived")) return 3;
       if (s.includes("transit") || s.includes("shipped") || s.includes("dispatch")) return 2;
@@ -143,7 +145,9 @@
         return `<div class="step ${state}"><div class="dot">${symbol}</div>${escapeHtml(name)}</div>`;
       }).join("");
       document.getElementById("progressFill").style.width =
-        active < 0 ? "0%" : `${active === 5 ? 100 : (active / 5) * 100}%`;
+        active < 0 ? "0%" : `${active === 6 ? 100 : (active / 6) * 100}%`;
+      const pill = document.getElementById("statusPill");
+      pill.classList.toggle("hold", normalized(status).includes("hold"));
     }
 
     function renderEvents(events, currentStatus) {

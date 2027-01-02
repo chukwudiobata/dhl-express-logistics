@@ -3,22 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Independent Logistics Admin Dashboard</title>
+<title>Logistics Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f4f6;color:#222;font-family:Arial,sans-serif}
-header{background:#bd0000;color:#fff;padding:20px;text-align:center}
-header h1{margin:0;font-size:23px;font-weight:900}
+header{background:#bd0000;color:#fff;padding:20px;text-align:center;border-bottom:5px solid #ffcc00}
+header h1{margin:0;font-size:25px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
 header p{margin:7px 0 0}
 .container{width:95%;max-width:1150px;margin:24px auto}
 .panel{background:#fff;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 10px #0001}
 h2{color:#b90000;margin:0 0 15px}
 label{display:block;font-weight:bold;font-size:14px;margin-top:9px}
-input,select,button{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:6px;font:inherit}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:6px;font:inherit}
+textarea{min-height:110px;resize:vertical}
 button{background:#bd0000;color:white;border:0;font-weight:bold;cursor:pointer}
 button.secondary{background:#333}
 button.yellow{background:#ffcc00;color:#222}
+button.green{background:#176b2c}
 button.small{width:auto;padding:8px 10px;margin:3px;font-size:12px}
 button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
@@ -36,8 +38,12 @@ th{background:#f1f1f1}
 #message.success{color:#176b2c}
 #historyArea{overflow-x:auto}
 #printArea{display:none}
+.note-card{border:1px solid #ddd;border-left:5px solid #bd0000;border-radius:7px;padding:13px;margin:10px 0;background:#fff}
+.note-meta{font-size:12px;color:#666;margin:6px 0}
+.note-card.completed{opacity:.7;border-left-color:#176b2c}
+.badge{display:inline-block;background:#eee;border-radius:20px;padding:4px 8px;font-size:11px;margin-right:5px}
 footer{text-align:center;padding:20px;color:#777;font-size:12px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:21px}}
 @media print{
 body *{visibility:hidden}
 #printArea,#printArea *{visibility:visible}
@@ -47,12 +53,12 @@ body *{visibility:hidden}
 </head>
 <body>
 <header>
-<h1>YOUR LOGISTICS COMPANY</h1>
+<h1>LOGISTICS ADMIN DASHBOARD</h1>
 <p>Administrator Shipment Dashboard</p>
 </header>
 
 <main class="container">
-<div id="message" role="status"></div>
+<div id="message" role="status" aria-live="polite"></div>
 
 <section id="loginPanel" class="panel">
 <h2>Administrator Login</h2>
@@ -132,6 +138,45 @@ body *{visibility:hidden}
 </section>
 
 <section class="panel">
+<h2>Shipment Activity</h2>
+<p>Add a scan, movement or delivery update to a shipment's tracking history.</p>
+<form id="activityForm">
+<label for="activityTracking">Tracking Number *</label>
+<select id="activityTracking" required><option value="">Load shipments first</option></select>
+<label for="activityDescription">Shipment Activity *</label>
+<input id="activityDescription" placeholder="Example: Package arrived in USA" required>
+<label for="activityLocation">Location</label>
+<input id="activityLocation" placeholder="Example: New York, USA">
+<label for="activityDate">Date and Time *</label>
+<input id="activityDate" type="datetime-local" required>
+<button type="submit" id="saveActivityButton">Save Activity</button>
+</form>
+</section>
+
+<section class="panel">
+<h2>Admin Notes</h2>
+<p>These notes are private to authorized administrators and are not displayed on the public tracking page.</p>
+<form id="noteForm">
+<input type="hidden" id="noteId">
+<label for="noteTitle">Note Title *</label>
+<input id="noteTitle" placeholder="Example: Follow up on delayed parcel" required>
+<div class="grid">
+<div><label for="noteCategory">Category</label>
+<select id="noteCategory"><option>General</option><option>Delivery</option><option>Customer</option><option>Reminder</option><option>Operations</option></select></div>
+<div><label for="notePriority">Priority</label>
+<select id="notePriority"><option>Normal</option><option>Important</option><option>Urgent</option></select></div>
+</div>
+<label for="noteText">Write Note *</label>
+<textarea id="noteText" placeholder="Write your private admin note here..." required></textarea>
+<button type="submit" id="saveNoteButton">Save Note</button>
+<button type="button" class="secondary hidden" id="cancelNoteEdit">Cancel Editing</button>
+</form>
+<label for="noteSearch">Search Notes</label>
+<input id="noteSearch" type="search" placeholder="Search note title or text">
+<div id="notesList">Loading notes...</div>
+</section>
+
+<section class="panel">
 <h2>Shipment Records</h2>
 <input id="searchInput" type="search" placeholder="Search tracking number, sender or receiver">
 <button type="button" class="secondary" id="refreshButton">Refresh Shipments</button>
@@ -156,10 +201,10 @@ body *{visibility:hidden}
 <script type="module">
 import { supabaseClient } from "./supabase.js";
 
-/* Replace this with the exact administrator email authorized in Supabase. */
 const ADMIN_EMAIL = "dhlexpress1864@hotmail.com";
 const $ = id => document.getElementById(id);
 let shipments = [];
+let notes = [];
 
 function notify(text, type="success") {
   $("message").textContent = text;
@@ -175,8 +220,7 @@ function showOnly(panelId) {
   );
 }
 function authorized(user) {
-  return user && user.email &&
-    user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  return user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 }
 async function openDashboard(user) {
   if (!authorized(user)) {
@@ -188,17 +232,15 @@ async function openDashboard(user) {
   $("adminInfo").textContent = "Signed in as " + user.email;
   showOnly("dashboard");
   await loadShipments();
+  await loadNotes();
 }
 
 /* Login */
 $("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  clearNotify();
-  $("loginButton").disabled = true;
+  event.preventDefault(); clearNotify(); $("loginButton").disabled = true;
   try {
     const {data,error} = await supabaseClient.auth.signInWithPassword({
-      email: $("loginEmail").value.trim(),
-      password: $("loginPassword").value
+      email:$("loginEmail").value.trim(), password:$("loginPassword").value
     });
     if (error) throw error;
     if (!authorized(data.user)) {
@@ -208,302 +250,290 @@ $("loginForm").addEventListener("submit", async event => {
     $("loginPassword").value = "";
     notify("Signed in successfully.");
     await openDashboard(data.user);
-  } catch (error) {
-    notify(error.message, "error");
-  } finally {
-    $("loginButton").disabled = false;
-  }
+  } catch (error) { notify(error.message,"error"); }
+  finally { $("loginButton").disabled = false; }
 });
 
 /* Password recovery */
-$("forgotButton").addEventListener("click", () => {
-  clearNotify();
-  showOnly("forgotPanel");
-});
-$("backLogin").addEventListener("click", () => {
-  clearNotify();
-  showOnly("loginPanel");
-});
-$("forgotForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  clearNotify();
-  const email = $("resetEmail").value.trim();
-  if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-    notify("Enter the authorized administrator email address.", "error");
-    return;
+$("forgotButton").addEventListener("click",()=>{clearNotify();showOnly("forgotPanel");});
+$("backLogin").addEventListener("click",()=>{clearNotify();showOnly("loginPanel");});
+$("forgotForm").addEventListener("submit",async event=>{
+  event.preventDefault(); clearNotify();
+  const email=$("resetEmail").value.trim();
+  if(email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+    notify("Enter the authorized administrator email address.","error");return;
   }
-  try {
-    const redirectTo = new URL("./admin.html", window.location.href).href;
-    const {error} = await supabaseClient.auth.resetPasswordForEmail(email, {redirectTo});
-    if (error) throw error;
+  try{
+    const redirectTo=new URL("./admin.html",window.location.href).href;
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});
+    if(error)throw error;
     notify("If the address is registered, a password reset email will be sent. Check your inbox.");
-  } catch (error) {
-    notify(error.message, "error");
-  }
+  }catch(error){notify(error.message,"error");}
 });
-$("newPasswordForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  clearNotify();
-  const password = $("newPassword").value;
-  if (password !== $("confirmPassword").value) {
-    notify("The passwords do not match.", "error");
-    return;
-  }
-  if (password.length < 8) {
-    notify("Use at least 8 characters.", "error");
-    return;
-  }
-  try {
-    const {error} = await supabaseClient.auth.updateUser({password});
-    if (error) throw error;
-    $("newPasswordForm").reset();
-    await supabaseClient.auth.signOut();
-    showOnly("loginPanel");
-    notify("Password updated. You can now sign in.");
-  } catch (error) {
-    notify(error.message, "error");
-  }
+$("newPasswordForm").addEventListener("submit",async event=>{
+  event.preventDefault();clearNotify();
+  const password=$("newPassword").value;
+  if(password!==$("confirmPassword").value){notify("The passwords do not match.","error");return;}
+  if(password.length<8){notify("Use at least 8 characters.","error");return;}
+  try{
+    const {error}=await supabaseClient.auth.updateUser({password});
+    if(error)throw error;
+    $("newPasswordForm").reset();await supabaseClient.auth.signOut();
+    showOnly("loginPanel");notify("Password updated. You can now sign in.");
+  }catch(error){notify(error.message,"error");}
 });
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
-    showOnly("newPasswordPanel");
-    notify("Enter and confirm your new password.");
-  } else if (event === "SIGNED_OUT") {
-    showOnly("loginPanel");
-  }
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){showOnly("newPasswordPanel");notify("Enter and confirm your new password.");}
+  else if(event==="SIGNED_OUT"){showOnly("loginPanel");}
 });
 
 /* Logout */
-$("logoutButton").addEventListener("click", async () => {
-  const {error} = await supabaseClient.auth.signOut();
-  if (error) notify(error.message, "error");
-  else {
-    showOnly("loginPanel");
-    notify("You have signed out.");
-  }
+$("logoutButton").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)notify(error.message,"error");
+  else{showOnly("loginPanel");notify("You have signed out.");}
 });
 
 /* Shipment form */
-function resetForm() {
-  $("shipmentForm").reset();
-  $("shipmentId").value = "";
-  $("packageQuantity").value = "1";
-  $("formTitle").textContent = "Register New Shipment";
-  $("saveButton").textContent = "Register Shipment";
+function resetForm(){
+  $("shipmentForm").reset();$("shipmentId").value="";$("packageQuantity").value="1";
+  $("formTitle").textContent="Register New Shipment";$("saveButton").textContent="Register Shipment";
   $("cancelEdit").classList.add("hidden");
 }
-$("cancelEdit").addEventListener("click", resetForm);
+$("cancelEdit").addEventListener("click",resetForm);
 
-$("shipmentForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  clearNotify();
-  const id = $("shipmentId").value;
-  const record = {
-    sender_name: $("senderName").value.trim(),
-    sender_phone: $("senderPhone").value.trim(),
-    pickup_address: $("pickupAddress").value.trim(),
-    receiver_name: $("receiverName").value.trim(),
-    receiver_phone: $("receiverPhone").value.trim(),
-    delivery_address: $("deliveryAddress").value.trim(),
-    package_quantity: Number($("packageQuantity").value),
-    package_weight: $("packageWeight").value === "" ? null : Number($("packageWeight").value),
-    shipping_date: $("shippingDate").value,
-    estimated_delivery: $("estimatedDelivery").value || null,
-    current_location: $("currentLocation").value.trim(),
-    shipment_status: $("shipmentStatus").value
+$("shipmentForm").addEventListener("submit",async event=>{
+  event.preventDefault();clearNotify();
+  const id=$("shipmentId").value;
+  const record={
+    sender_name:$("senderName").value.trim(),sender_phone:$("senderPhone").value.trim(),
+    pickup_address:$("pickupAddress").value.trim(),receiver_name:$("receiverName").value.trim(),
+    receiver_phone:$("receiverPhone").value.trim(),delivery_address:$("deliveryAddress").value.trim(),
+    package_quantity:Number($("packageQuantity").value),
+    package_weight:$("packageWeight").value===""?null:Number($("packageWeight").value),
+    shipping_date:$("shippingDate").value,estimated_delivery:$("estimatedDelivery").value||null,
+    current_location:$("currentLocation").value.trim(),shipment_status:$("shipmentStatus").value
   };
-  if (!Number.isInteger(record.package_quantity) || record.package_quantity < 1) {
-    notify("Package quantity must be a whole number of at least 1.", "error");
-    return;
-  }
-  if (record.package_weight !== null && record.package_weight < 0) {
-    notify("Package weight cannot be negative.", "error");
-    return;
-  }
-
-  $("saveButton").disabled = true;
-  try {
+  if(!Number.isInteger(record.package_quantity)||record.package_quantity<1){notify("Package quantity must be a whole number of at least 1.","error");return;}
+  if(record.package_weight!==null&&record.package_weight<0){notify("Package weight cannot be negative.","error");return;}
+  $("saveButton").disabled=true;
+  try{
     let result;
-    if (id) {
-      result = await supabaseClient.from("shipments").update(record).eq("id", id).select().single();
-    } else {
-      /* The database trigger generates the LOG- tracking reference. */
-      result = await supabaseClient.from("shipments").insert(record).select().single();
-    }
-    if (result.error) throw result.error;
-    const shipment = result.data;
-
-    /* Add a history event on creation or when status/location changes. */
-    const old = shipments.find(item => item.id === id);
-    const changed = !id || !old ||
-      old.shipment_status !== record.shipment_status ||
-      old.current_location !== record.current_location;
-    if (changed) {
-      const {error:eventError} = await supabaseClient.from("shipment_events").insert({
-        shipment_id: shipment.id,
-        event_status: record.shipment_status,
-        event_location: record.current_location
+    if(id)result=await supabaseClient.from("shipments").update(record).eq("id",id).select().single();
+    else result=await supabaseClient.from("shipments").insert(record).select().single();
+    if(result.error)throw result.error;
+    const shipment=result.data;
+    const old=shipments.find(item=>item.id===id);
+    const changed=!id||!old||old.shipment_status!==record.shipment_status||old.current_location!==record.current_location;
+    if(changed){
+      const {error:eventError}=await supabaseClient.from("shipment_events").insert({
+        shipment_id:shipment.id,event_status:record.shipment_status,event_location:record.current_location
       });
-      if (eventError) throw eventError;
+      if(eventError)throw eventError;
     }
-
-    resetForm();
-    await loadShipments();
-    notify(id ? "Shipment updated." : "Shipment registered. Internal tracking reference: " + shipment.tracking_number);
-  } catch (error) {
-    notify(error.message || "Could not save shipment.", "error");
-  } finally {
-    $("saveButton").disabled = false;
-  }
+    resetForm();await loadShipments();
+    notify(id?"Shipment updated.":"Shipment registered. Internal tracking reference: "+shipment.tracking_number);
+  }catch(error){notify(error.message||"Could not save shipment.","error");}
+  finally{$("saveButton").disabled=false;}
 });
 
 /* Shipment records and statistics */
-async function loadShipments() {
-  const {data,error} = await supabaseClient.from("shipments")
-    .select("*").order("created_at", {ascending:false});
-  if (error) {
-    notify("Could not load shipments: " + error.message, "error");
-    return;
-  }
-  shipments = data || [];
-  $("totalCount").textContent = shipments.length;
-  $("pendingCount").textContent = shipments.filter(s => s.shipment_status === "Pending").length;
-  $("transitCount").textContent = shipments.filter(s => s.shipment_status === "In Transit").length;
-  $("deliveredCount").textContent = shipments.filter(s => s.shipment_status === "Delivered").length;
-  $("delayedCount").textContent = shipments.filter(s => s.shipment_status === "Delayed").length;
-  renderShipments();
+async function loadShipments(){
+  const {data,error}=await supabaseClient.from("shipments").select("*").order("created_at",{ascending:false});
+  if(error){notify("Could not load shipments: "+error.message,"error");return;}
+  shipments=data||[];
+  $("totalCount").textContent=shipments.length;
+  $("pendingCount").textContent=shipments.filter(s=>s.shipment_status==="Pending").length;
+  $("transitCount").textContent=shipments.filter(s=>s.shipment_status==="In Transit").length;
+  $("deliveredCount").textContent=shipments.filter(s=>s.shipment_status==="Delivered").length;
+  $("delayedCount").textContent=shipments.filter(s=>s.shipment_status==="Delayed").length;
+  renderShipments();populateActivityShipments();
 }
-function addCell(row, value) {
-  const cell = document.createElement("td");
-  cell.textContent = value == null || value === "" ? "—" : String(value);
-  row.appendChild(cell);
+function addCell(row,value){
+  const cell=document.createElement("td");
+  cell.textContent=value==null||value===""?"—":String(value);row.appendChild(cell);
 }
-function renderShipments() {
-  const q = $("searchInput").value.trim().toLowerCase();
-  const filtered = shipments.filter(s =>
-    [s.tracking_number,s.sender_name,s.receiver_name].some(v => (v || "").toLowerCase().includes(q))
-  );
-  const body = $("shipmentTable");
-  body.replaceChildren();
-  if (!filtered.length) {
-    const row = document.createElement("tr");
-    const cell = document.createElement("td");
-    cell.colSpan = 6;
-    cell.textContent = "No shipments found.";
-    row.appendChild(cell);
-    body.appendChild(row);
-    return;
+function renderShipments(){
+  const q=$("searchInput").value.trim().toLowerCase();
+  const filtered=shipments.filter(s=>[s.tracking_number,s.sender_name,s.receiver_name].some(v=>(v||"").toLowerCase().includes(q)));
+  const body=$("shipmentTable");body.replaceChildren();
+  if(!filtered.length){
+    const row=document.createElement("tr"),cell=document.createElement("td");
+    cell.colSpan=6;cell.textContent="No shipments found.";row.appendChild(cell);body.appendChild(row);return;
   }
-  filtered.forEach(s => {
-    const row = document.createElement("tr");
-    addCell(row,s.tracking_number);
-    addCell(row,s.sender_name);
-    addCell(row,s.receiver_name);
-    addCell(row,s.shipment_status);
-    addCell(row,s.current_location);
-    const cell = document.createElement("td");
-    const edit = document.createElement("button");
-    edit.className = "small yellow";
-    edit.textContent = "Edit";
-    edit.addEventListener("click", () => editShipment(s.id));
-    const history = document.createElement("button");
-    history.className = "small secondary";
-    history.textContent = "History";
-    history.addEventListener("click", () => loadHistory(s));
-    const label = document.createElement("button");
-    label.className = "small";
-    label.textContent = "Print Label / QR";
-    label.addEventListener("click", () => printLabel(s));
-    cell.append(edit,history,label);
-    row.appendChild(cell);
-    body.appendChild(row);
+  filtered.forEach(s=>{
+    const row=document.createElement("tr");
+    addCell(row,s.tracking_number);addCell(row,s.sender_name);addCell(row,s.receiver_name);
+    addCell(row,s.shipment_status);addCell(row,s.current_location);
+    const cell=document.createElement("td");
+    const edit=document.createElement("button");edit.className="small yellow";edit.textContent="Edit";
+    edit.addEventListener("click",()=>editShipment(s.id));
+    const history=document.createElement("button");history.className="small secondary";history.textContent="History";
+    history.addEventListener("click",()=>loadHistory(s));
+    const label=document.createElement("button");label.className="small";label.textContent="Print Label / QR";
+    label.addEventListener("click",()=>printLabel(s));
+    cell.append(edit,history,label);row.appendChild(cell);body.appendChild(row);
   });
 }
-$("searchInput").addEventListener("input", renderShipments);
-$("refreshButton").addEventListener("click", loadShipments);
+$("searchInput").addEventListener("input",renderShipments);
+$("refreshButton").addEventListener("click",loadShipments);
 
-/* Edit */
-function editShipment(id) {
-  const s = shipments.find(item => item.id === id);
-  if (!s) return;
-  $("shipmentId").value = s.id;
-  $("senderName").value = s.sender_name || "";
-  $("senderPhone").value = s.sender_phone || "";
-  $("pickupAddress").value = s.pickup_address || "";
-  $("receiverName").value = s.receiver_name || "";
-  $("receiverPhone").value = s.receiver_phone || "";
-  $("deliveryAddress").value = s.delivery_address || "";
-  $("packageQuantity").value = s.package_quantity || 1;
-  $("packageWeight").value = s.package_weight ?? "";
-  $("shippingDate").value = s.shipping_date || "";
-  $("estimatedDelivery").value = s.estimated_delivery || "";
-  $("currentLocation").value = s.current_location || "";
-  $("shipmentStatus").value = s.shipment_status || "Pending";
-  $("formTitle").textContent = "Edit Shipment";
-  $("saveButton").textContent = "Save Changes";
-  $("cancelEdit").classList.remove("hidden");
-  window.scrollTo({top:0,behavior:"smooth"});
+function populateActivityShipments(){
+  const select=$("activityTracking");select.replaceChildren();
+  const first=document.createElement("option");first.value="";first.textContent="Select a tracking number";select.appendChild(first);
+  shipments.forEach(s=>{
+    const option=document.createElement("option");option.value=s.id;
+    option.textContent=s.tracking_number+" — "+(s.receiver_name||"Receiver");select.appendChild(option);
+  });
+}
+function localDateTimeValue(date=new Date()){
+  const offset=date.getTimezoneOffset();
+  return new Date(date.getTime()-offset*60000).toISOString().slice(0,16);
+}
+$("activityDate").value=localDateTimeValue();
+$("activityForm").addEventListener("submit",async event=>{
+  event.preventDefault();clearNotify();
+  const shipment=shipments.find(s=>s.id===$("activityTracking").value);
+  if(!shipment){notify("Select a valid shipment.","error");return;}
+  const activity=$("activityDescription").value.trim();
+  const location=$("activityLocation").value.trim();
+  const dateValue=$("activityDate").value;
+  if(!activity||!dateValue){notify("Complete the required activity and date/time fields.","error");return;}
+  $("saveActivityButton").disabled=true;
+  try{
+    const {error}=await supabaseClient.from("shipment_events").insert({
+      shipment_id:shipment.id,event_status:activity,event_location:location||null,event_date:new Date(dateValue).toISOString()
+    });
+    if(error)throw error;
+    $("activityDescription").value="";$("activityLocation").value="";
+    $("activityDate").value=localDateTimeValue();
+    notify("Shipment activity saved for "+shipment.tracking_number+".");
+    await loadHistory(shipment);
+  }catch(error){notify("Could not save activity: "+error.message,"error");}
+  finally{$("saveActivityButton").disabled=false;}
+});
+
+/* Admin notes: requires the admin_notes table SQL migration supplied with this file. */
+function resetNoteForm(){
+  $("noteForm").reset();$("noteId").value="";
+  $("saveNoteButton").textContent="Save Note";$("cancelNoteEdit").classList.add("hidden");
+}
+$("cancelNoteEdit").addEventListener("click",resetNoteForm);
+$("noteForm").addEventListener("submit",async event=>{
+  event.preventDefault();clearNotify();
+  const id=$("noteId").value;
+  const record={
+    title:$("noteTitle").value.trim(),note_text:$("noteText").value.trim(),
+    category:$("noteCategory").value,priority:$("notePriority").value
+  };
+  $("saveNoteButton").disabled=true;
+  try{
+    let result;
+    if(id)result=await supabaseClient.from("admin_notes").update(record).eq("id",id).select().single();
+    else result=await supabaseClient.from("admin_notes").insert(record).select().single();
+    if(result.error)throw result.error;
+    resetNoteForm();await loadNotes();notify(id?"Admin note updated.":"Admin note saved privately.");
+  }catch(error){notify("Could not save admin note: "+error.message,"error");}
+  finally{$("saveNoteButton").disabled=false;}
+});
+async function loadNotes(){
+  const {data,error}=await supabaseClient.from("admin_notes").select("*").order("created_at",{ascending:false});
+  if(error){$("notesList").textContent="Could not load admin notes: "+error.message;return;}
+  notes=data||[];renderNotes();
+}
+function renderNotes(){
+  const q=$("noteSearch").value.trim().toLowerCase();
+  const list=$("notesList");list.replaceChildren();
+  const filtered=notes.filter(n=>(n.title||"").toLowerCase().includes(q)||(n.note_text||"").toLowerCase().includes(q));
+  if(!filtered.length){list.textContent="No notes found.";return;}
+  filtered.forEach(n=>{
+    const card=document.createElement("div");card.className="note-card"+(n.is_completed?" completed":"");
+    const title=document.createElement("strong");title.textContent=n.title;
+    const meta=document.createElement("div");meta.className="note-meta";
+    meta.textContent=[n.category,n.priority,n.is_completed?"Completed":"Open",n.created_at?new Date(n.created_at).toLocaleString():""].join(" • ");
+    const body=document.createElement("p");body.style.whiteSpace="pre-wrap";body.textContent=n.note_text;
+    const edit=document.createElement("button");edit.className="small yellow";edit.textContent="Edit";
+    edit.addEventListener("click",()=>editNote(n.id));
+    const complete=document.createElement("button");complete.className="small secondary";complete.textContent=n.is_completed?"Reopen":"Mark Completed";
+    complete.addEventListener("click",()=>toggleNote(n));
+    const del=document.createElement("button");del.className="small";del.textContent="Delete";
+    del.addEventListener("click",()=>deleteNote(n.id));
+    card.append(title,meta,body,edit,complete,del);list.appendChild(card);
+  });
+}
+function editNote(id){
+  const n=notes.find(item=>item.id===id);if(!n)return;
+  $("noteId").value=n.id;$("noteTitle").value=n.title||"";$("noteText").value=n.note_text||"";
+  $("noteCategory").value=n.category||"General";$("notePriority").value=n.priority||"Normal";
+  $("saveNoteButton").textContent="Save Note Changes";$("cancelNoteEdit").classList.remove("hidden");
+  $("noteForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function toggleNote(note){
+  const {error}=await supabaseClient.from("admin_notes").update({is_completed:!note.is_completed}).eq("id",note.id);
+  if(error)notify("Could not update note: "+error.message,"error");
+  else{await loadNotes();notify(note.is_completed?"Note reopened.":"Note marked completed.");}
+}
+async function deleteNote(id){
+  if(!confirm("Delete this admin note? This cannot be undone."))return;
+  const {error}=await supabaseClient.from("admin_notes").delete().eq("id",id);
+  if(error)notify("Could not delete note: "+error.message,"error");
+  else{await loadNotes();notify("Admin note deleted.");}
+}
+$("noteSearch").addEventListener("input",renderNotes);
+
+/* Shipment editing */
+function editShipment(id){
+  const s=shipments.find(item=>item.id===id);if(!s)return;
+  $("shipmentId").value=s.id;$("senderName").value=s.sender_name||"";
+  $("senderPhone").value=s.sender_phone||"";$("pickupAddress").value=s.pickup_address||"";
+  $("receiverName").value=s.receiver_name||"";$("receiverPhone").value=s.receiver_phone||"";
+  $("deliveryAddress").value=s.delivery_address||"";$("packageQuantity").value=s.package_quantity||1;
+  $("packageWeight").value=s.package_weight??"";$("shippingDate").value=s.shipping_date||"";
+  $("estimatedDelivery").value=s.estimated_delivery||"";$("currentLocation").value=s.current_location||"";
+  $("shipmentStatus").value=s.shipment_status||"Pending";
+  $("formTitle").textContent="Edit Shipment";$("saveButton").textContent="Save Changes";
+  $("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* History */
-async function loadHistory(shipment) {
-  $("historyArea").textContent = "Loading history...";
-  const {data,error} = await supabaseClient.from("shipment_events")
-    .select("*").eq("shipment_id",shipment.id).order("event_date",{ascending:false});
-  if (error) {
-    $("historyArea").textContent = "Unable to load history: " + error.message;
-    return;
-  }
+/* Shipment history */
+async function loadHistory(shipment){
+  $("historyArea").textContent="Loading history...";
+  const {data,error}=await supabaseClient.from("shipment_events").select("*")
+    .eq("shipment_id",shipment.id).order("event_date",{ascending:false});
+  if(error){$("historyArea").textContent="Unable to load history: "+error.message;return;}
   $("historyArea").replaceChildren();
-  const heading = document.createElement("p");
-  heading.textContent = "History for " + shipment.tracking_number;
+  const heading=document.createElement("p");heading.textContent="History for "+shipment.tracking_number;
   $("historyArea").appendChild(heading);
-  if (!data || !data.length) {
-    const p = document.createElement("p");
-    p.textContent = "No history has been recorded yet.";
-    $("historyArea").appendChild(p);
-    return;
-  }
-  const table = document.createElement("table");
-  const thead = document.createElement("thead");
-  thead.innerHTML = "<tr><th>Status</th><th>Location</th><th>Date</th></tr>";
-  table.appendChild(thead);
-  const tbody = document.createElement("tbody");
-  data.forEach(event => {
-    const row = document.createElement("tr");
-    addCell(row,event.event_status);
-    addCell(row,event.event_location);
-    addCell(row,new Date(event.event_date).toLocaleString());
-    tbody.appendChild(row);
+  if(!data||!data.length){const p=document.createElement("p");p.textContent="No history has been recorded yet.";$("historyArea").appendChild(p);return;}
+  const table=document.createElement("table"),thead=document.createElement("thead");
+  thead.innerHTML="<tr><th>Shipment Activity / Status</th><th>Location</th><th>Date and Time</th></tr>";
+  table.appendChild(thead);const tbody=document.createElement("tbody");
+  data.forEach(item=>{
+    const row=document.createElement("tr");addCell(row,item.event_status);addCell(row,item.event_location);
+    addCell(row,item.event_date?new Date(item.event_date).toLocaleString():"");tbody.appendChild(row);
   });
-  table.appendChild(tbody);
-  $("historyArea").appendChild(table);
+  table.appendChild(tbody);$("historyArea").appendChild(table);
 }
 
 /* Printable label and QR code */
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
-function printLabel(s) {
-  const trackingUrl = new URL("./track.html", window.location.href);
-  trackingUrl.searchParams.set("tracking", s.tracking_number);
-  const area = $("printArea");
-  area.innerHTML = `
+function printLabel(s){
+  const trackingUrl=new URL("./track.html",window.location.href);
+  trackingUrl.searchParams.set("tracking",s.tracking_number);
+  const area=$("printArea");
+  area.innerHTML=`
     <div style="max-width:650px;margin:auto;border:2px solid #222;padding:24px">
-      <h2 style="text-align:center">YOUR LOGISTICS COMPANY</h2>
+      <h2 style="text-align:center">INDEPENDENT LOGISTICS</h2>
       <h3>SHIPMENT LABEL</h3>
-      <p><b>Internal Tracking Reference:</b> ${escapeHTML(s.tracking_number)}</p>
-      <hr>
+      <p><b>Internal Tracking Reference:</b> ${escapeHTML(s.tracking_number)}</p><hr>
       <p><b>Sender:</b> ${escapeHTML(s.sender_name)}</p>
       <p><b>Sender Phone:</b> ${escapeHTML(s.sender_phone)}</p>
-      <p><b>Pickup Address:</b> ${escapeHTML(s.pickup_address)}</p>
-      <hr>
+      <p><b>Pickup Address:</b> ${escapeHTML(s.pickup_address)}</p><hr>
       <p><b>Receiver:</b> ${escapeHTML(s.receiver_name)}</p>
       <p><b>Receiver Phone:</b> ${escapeHTML(s.receiver_phone)}</p>
-      <p><b>Delivery Address:</b> ${escapeHTML(s.delivery_address)}</p>
-      <hr>
+      <p><b>Delivery Address:</b> ${escapeHTML(s.delivery_address)}</p><hr>
       <p><b>Package Quantity:</b> ${escapeHTML(s.package_quantity)}</p>
       <p><b>Package Weight:</b> ${escapeHTML(s.package_weight)} kg</p>
       <p><b>Shipping Date:</b> ${escapeHTML(s.shipping_date)}</p>
@@ -514,28 +544,18 @@ function printLabel(s) {
       <p style="text-align:center;font-size:12px">Scan to open the shipment tracking page.</p>
       <p style="font-size:10px;word-break:break-all;text-align:center">${escapeHTML(trackingUrl.href)}</p>
     </div>`;
-  if (window.QRCode) {
-    new QRCode(area.querySelector("#qrCode"),{text:trackingUrl.href,width:150,height:150});
-  } else {
-    area.querySelector("#qrCode").textContent = "QR code could not load.";
-  }
+  if(window.QRCode)new QRCode(area.querySelector("#qrCode"),{text:trackingUrl.href,width:150,height:150});
+  else area.querySelector("#qrCode").textContent="QR code could not load.";
   window.print();
 }
 
 /* Restore existing login session */
-(async function init() {
-  try {
-    const {data,error} = await supabaseClient.auth.getSession();
-    if (error) throw error;
-    if (data.session && authorized(data.session.user)) {
-      await openDashboard(data.session.user);
-    } else {
-      showOnly("loginPanel");
-    }
-  } catch (error) {
-    showOnly("loginPanel");
-    notify("Supabase initialization error: " + error.message, "error");
-  }
+(async function init(){
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;
+    if(data.session&&authorized(data.session.user))await openDashboard(data.session.user);
+    else showOnly("loginPanel");
+  }catch(error){showOnly("loginPanel");notify("Supabase initialization error: "+error.message,"error");}
 })();
 </script>
 </body>
